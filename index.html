@@ -318,40 +318,59 @@
         }
 
         .people-row {
-            height: 200px;
-            min-height: 200px;
             width: 100%;
-            flex: 0 0 200px;
+            display: none;
+            flex-direction: column;
+            gap: 0.35rem;
+            box-sizing: border-box;
+        }
+
+        .people-row.active-structure {
             display: flex;
-            align-items: center;
-            justify-content: center;
+            animation: unlockPopIn 0.35s cubic-bezier(0.22, 1.61, 0.36, 1);
+        }
+
+        .people-row-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #67e8f9;
+            padding-left: 0.2rem;
+            letter-spacing: 0.01em;
+        }
+
+        .people-row-track {
+            position: relative;
+            height: 54px;
+            min-height: 54px;
+            width: 100%;
             background: #191919;
-            border: 1px dashed #383838;
+            border: 1px solid #303030;
             border-radius: 0.85rem;
             overflow: hidden;
             box-sizing: border-box;
         }
 
-        .people-row-inner {
-            position: relative;
-            width: 95%;
-            height: 95%;
-            overflow: hidden;
-            border-radius: 0.65rem;
-            background: #202020;
-            border: 1px solid #343434;
-            box-sizing: border-box;
+        .people-marquee-quote {
+            position: absolute;
+            top: 50%;
+            left: 100%;
+            transform: translateY(-50%);
+            white-space: nowrap;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #f5f5f5;
+            pointer-events: none;
+            will-change: transform;
+            animation: marqueeRightToLeft linear forwards;
         }
 
-        .people-emoji {
-            position: absolute;
-            display: block;
-            line-height: 1;
-            font-size: 25px;
-            white-space: nowrap;
-            user-select: none;
-            pointer-events: none;
-            filter: drop-shadow(0 2px 2px rgba(0,0,0,.35));
+        @keyframes marqueeRightToLeft {
+            0% {
+                transform: translate3d(0, -50%, 0);
+            }
+            100% {
+                transform: translate3d(calc(-100% - 340px), -50%, 0);
+            }
         }
 
         /* Capa de fondo cuando el panel lateral está abierto */
@@ -874,29 +893,59 @@
         <div id="mutations-list" role="list"></div>
     </aside>
 
-    <!-- Segundo panel lateral, desplegable desde la derecha -->
-    <aside id="right-drawer" aria-label="Segundo panel" aria-hidden="true">
+    <!-- Panel lateral "¿Que esta diciendo la gente?", desplegable desde la derecha -->
+    <aside id="right-drawer" aria-label="¿Que esta diciendo la gente?" aria-hidden="true">
         <div class="flex items-center justify-between pb-3 border-b border-neutral-800">
-            <div class="flex items-center gap-2">
-                <span class="text-2xl">💬</span>
-                <h2 class="text-lg sm:text-xl font-bold tracking-wide text-white">Segundo panel</h2>
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-2xl shrink-0">💬</span>
+                <h2 class="text-base sm:text-lg font-bold tracking-wide text-white truncate">¿Que esta diciendo la gente?</h2>
             </div>
-            <button id="close-right-drawer-btn" type="button" aria-label="Cerrar segundo panel"
-                class="w-9 h-9 rounded-xl bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-neutral-300 hover:text-white border border-neutral-700 flex items-center justify-center text-lg font-bold transition cursor-pointer">
+            <button id="close-right-drawer-btn" type="button" aria-label="Cerrar ¿Que esta diciendo la gente?"
+                class="w-9 h-9 rounded-xl bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-neutral-300 hover:text-white border border-neutral-700 flex items-center justify-center text-lg font-bold transition cursor-pointer shrink-0">
                 ✕
             </button>
         </div>
         <div id="right-list" role="list">
-            <div class="people-row" role="listitem" data-row="1" data-kind="palermitano" aria-label="Renglón 1"><div class="people-row-inner" id="people-row-1"></div></div>
-            <div class="people-row" role="listitem" data-row="2" data-kind="gaucho" aria-label="Renglón 2"><div class="people-row-inner" id="people-row-2"></div></div>
-            <div class="people-row" role="listitem" data-row="3" data-kind="empty" aria-label="Renglón 3"><div class="people-row-inner" id="people-row-3"></div></div>
-            <div class="people-row" role="listitem" data-row="4" data-kind="empty" aria-label="Renglón 4"><div class="people-row-inner" id="people-row-4"></div></div>
-            <div class="people-row" role="listitem" data-row="5" data-kind="empty" aria-label="Renglón 5"><div class="people-row-inner" id="people-row-5"></div></div>
-            <div class="people-row" role="listitem" data-row="6" data-kind="empty" aria-label="Renglón 6"><div class="people-row-inner" id="people-row-6"></div></div>
-            <div class="people-row" role="listitem" data-row="7" data-kind="empty" aria-label="Renglón 7"><div class="people-row-inner" id="people-row-7"></div></div>
-            <div class="people-row" role="listitem" data-row="8" data-kind="empty" aria-label="Renglón 8"><div class="people-row-inner" id="people-row-8"></div></div>
-            <div class="people-row" role="listitem" data-row="9" data-kind="empty" aria-label="Renglón 9"><div class="people-row-inner" id="people-row-9"></div></div>
-            <div class="people-row" role="listitem" data-row="10" data-kind="empty" aria-label="Renglón 10"><div class="people-row-inner" id="people-row-10"></div></div>
+            <div class="people-row" role="listitem" data-structure-index="0" aria-label="Palermitano">
+                <div class="people-row-title" id="people-row-title-0">Palermitano 👱🏻</div>
+                <div class="people-row-track" id="people-row-track-0"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="1" aria-label="Gaucho">
+                <div class="people-row-title" id="people-row-title-1">Gaucho 🧔🏻</div>
+                <div class="people-row-track" id="people-row-track-1"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="2" aria-label="Estudiante">
+                <div class="people-row-title" id="people-row-title-2">Estudiante 🧑‍🎓</div>
+                <div class="people-row-track" id="people-row-track-2"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="3" aria-label="Programador">
+                <div class="people-row-title" id="people-row-title-3">Programador 💻</div>
+                <div class="people-row-track" id="people-row-track-3"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="4" aria-label="Munipa">
+                <div class="people-row-title" id="people-row-title-4">Munipa 🫃</div>
+                <div class="people-row-track" id="people-row-track-4"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="5" aria-label="Paraguayo">
+                <div class="people-row-title" id="people-row-title-5">Paraguayo 🇵🇾</div>
+                <div class="people-row-track" id="people-row-track-5"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="6" aria-label="Guaraní">
+                <div class="people-row-title" id="people-row-title-6">Guaraní 🍐</div>
+                <div class="people-row-track" id="people-row-track-6"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="7" aria-label="Aliens">
+                <div class="people-row-title" id="people-row-title-7">Aliens 👽</div>
+                <div class="people-row-track" id="people-row-track-7"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="8" aria-label="Planeta de Mate">
+                <div class="people-row-title" id="people-row-title-8">Planeta de Mate 🪐</div>
+                <div class="people-row-track" id="people-row-track-8"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="9" aria-label="D I O S">
+                <div class="people-row-title" id="people-row-title-9">D I O S 🧿</div>
+                <div class="people-row-track" id="people-row-track-9"></div>
+            </div>
         </div>
     </aside>
 
@@ -1352,40 +1401,131 @@
             mutationButtons.push({ structure, row, title, detail, button });
         });
 
-        // Personas visibles en la pestaña derecha: una por cada unidad comprada.
-        const walkingPeople = ['🚶🏻‍♂️', '🚶🏻‍♀️', '🚶🏼‍♂️', '🚶🏼‍♀️', '🚶🏽‍♂️', '🚶🏽‍♀️', '🚶🏾‍♂️', '🚶🏾‍♀️', '🚶🏿‍♂️', '🚶🏿‍♀️'];
-        const beardedFaces = ['🧔🏻', '🧔🏼', '🧔🏽', '🧔🏾', '🧔🏿'];
+        // Frases típicas que aparecen de derecha a izquierda según cada estructura comprada
+        const STRUCTURE_QUOTES = {
+            0: [
+                'Hay una nueva cervecería por acá. Si, otra más.',
+                '¿Ya probaste las empanadas brillantes?',
+                'Voy con el termo a todos lados, re re-rescatado.',
+                'Un flat white y un mate de especialidad, porfa.'
+            ],
+            1: [
+                'Amargo y retruco, carajo!',
+                'El agua no se hierve, se corta antes de que chille.',
+                'Sin azúcar, que la yerba no es postre.',
+                'A campo abierto el mate entra distinto.'
+            ],
+            2: [
+                'Cuatro mil millones de litros de mate y recién arranco el apunte.',
+                'Si no tomo mate ahora no apruebo el parcial.',
+                'La biblioteca cierra pero el termo sigue lleno.',
+                'Mate frío a las tres de la mañana, clásico.'
+            ],
+            3: [
+                'Por cada molécula de mateína sale una línea de código.',
+                'Compiló con un mate al lado del teclado.',
+                'No es un bug, es falta de yerba.',
+                'Dark mode y termo negro, la dupla perfecta.'
+            ],
+            4: [
+                'Sale matecito mientras vemos qué pasa en el expediente.',
+                'Hoy trámite no, mañana tampoco, pasemos el termo.',
+                'La pausa del mate dura toda la jornada.',
+                'Ya tomé tres rondas antes de las diez.'
+            ],
+            5: [
+                'Un buen tereré con agua bien fría y no se habla más.',
+                'A full con el tereré en pleno calor.',
+                'El mate de la tarde nunca falla.',
+                'Con yuyos frescos queda de diez.'
+            ],
+            6: [
+                'De acá nació la hoja sagrada que hoy mueve todo.',
+                'La selva y el mate van de la mano desde siempre.',
+                'Respeto a la yerba que alimenta el alma.',
+                'Cada sorbo guarda la memoria del monte.'
+            ],
+            7: [
+                'Vinimos por las semillas y ahora todo nuestro mundo lo adora.',
+                'Detectamos altos niveles de mateína en este sector.',
+                'Su infusión es superior a cualquier combustible estelar.',
+                'Llevamos yerba a nuestra galaxia.'
+            ],
+            8: [
+                'Un planeta entero cubierto de yerba mate, un paraíso.',
+                'Los océanos acá son de agua caliente para cebar.',
+                'En cada cráter brota una planta de yerba.',
+                'Gravedad suave y mate infinito.'
+            ],
+            9: [
+                'Tomé el primer mate, escupí y nació el universo.',
+                'Todo lo que existe empezó con una cebada.',
+                'El cosmos gira al ritmo de un buen mate.',
+                'Desde arriba se ve que todos ceban.'
+            ]
+        };
 
-        function renderPeopleRow(rowNumber, amount, type) {
-            const container = document.getElementById(`people-row-${rowNumber}`);
-            if (!container) return;
+        const rowMarqueeTimers = new Map();
 
-            const currentPeople = container.children.length;
+        function spawnMarqueeQuote(structureIndex) {
+            const track = document.getElementById(`people-row-track-${structureIndex}`);
+            const structure = allStructures[structureIndex];
+            if (!track || !structure || structure.owned <= 0) return;
 
-            for (let i = currentPeople; i < amount; i++) {
-                const person = document.createElement('span');
-                person.className = 'people-emoji';
+            const quotes = STRUCTURE_QUOTES[structureIndex] || ['Tomando unos mates.'];
+            const quoteText = quotes[Math.floor(Math.random() * quotes.length)];
 
-                if (type === 'palermitano') {
-                    person.textContent = walkingPeople[Math.floor(Math.random() * walkingPeople.length)];
-                    if (Math.random() < 0.5) person.style.transform = 'scaleX(-1)';
-                } else {
-                    person.textContent = beardedFaces[Math.floor(Math.random() * beardedFaces.length)];
+            const el = document.createElement('span');
+            el.className = 'people-marquee-quote';
+            el.textContent = quoteText;
+
+            const durationMs = 5200 + Math.floor(Math.random() * 1800);
+            el.style.animationDuration = `${durationMs}ms`;
+
+            track.appendChild(el);
+            el.addEventListener('animationend', () => {
+                el.remove();
+            });
+        }
+
+        function ensureMarqueeLoop(structureIndex, shouldRun) {
+            const existingTimer = rowMarqueeTimers.get(structureIndex);
+            if (!shouldRun) {
+                if (existingTimer) {
+                    clearInterval(existingTimer);
+                    rowMarqueeTimers.delete(structureIndex);
                 }
-
-                person.style.left = `${Math.random() * 88 + 2}%`;
-                person.style.top = `${Math.random() * 78 + 2}%`;
-                container.appendChild(person);
+                const track = document.getElementById(`people-row-track-${structureIndex}`);
+                if (track) track.innerHTML = '';
+                return;
             }
 
-            while (container.children.length > amount) {
-                container.lastElementChild.remove();
+            if (!existingTimer) {
+                spawnMarqueeQuote(structureIndex);
+                const intervalMs = 2400;
+                const id = setInterval(() => {
+                    spawnMarqueeQuote(structureIndex);
+                }, intervalMs);
+                rowMarqueeTimers.set(structureIndex, id);
             }
         }
 
         function updatePeopleRows() {
-            renderPeopleRow(1, palermitano.owned, 'palermitano');
-            renderPeopleRow(2, gaucho.owned, 'gaucho');
+            allStructures.forEach((structure, idx) => {
+                const rowEl = document.querySelector(`.people-row[data-structure-index="${idx}"]`);
+                const titleEl = document.getElementById(`people-row-title-${idx}`);
+                const isOwned = structure.owned > 0;
+
+                if (titleEl) {
+                    titleEl.textContent = structure.displayName || `Estructura ${structure.number}`;
+                }
+
+                if (rowEl) {
+                    rowEl.classList.toggle('active-structure', isOwned);
+                }
+
+                ensureMarqueeLoop(idx, isOwned);
+            });
         }
 
         function formatNumber(value) {
@@ -2046,8 +2186,8 @@
                 row.classList.add('locked');
             });
 
-            document.querySelectorAll('.people-row-inner').forEach(container => {
-                container.innerHTML = '';
+            allStructures.forEach((_, idx) => {
+                ensureMarqueeLoop(idx, false);
             });
 
             closePrestigeModal();
@@ -2266,3 +2406,6 @@
     </script>
 </body>
 </html>
+```[cite: 10]
+
+<FollowUp label="Want me to add automatic progress saving with localStorage to this code?" query="Agregale guardado automático con localStorage a este código de Mate Clicker."/>
