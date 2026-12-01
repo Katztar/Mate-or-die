@@ -518,6 +518,19 @@
             box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
         }
 
+        /* Insignia del porcentaje de producción global de cada estructura */
+        .structure-share-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.12rem 0.42rem;
+            border-radius: 0.38rem;
+            background-color: rgba(0, 188, 212, 0.14);
+            color: #67e8f9;
+            border: 1px solid rgba(0, 188, 212, 0.38);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
         /* La descripción se revela al poder pagar la estructura, y queda visible. */
         .structure-description {
             display: none;
@@ -961,9 +974,10 @@
             <!-- Renglón 1: Primera mejora activa (Palermitano) -->
             <button id="upgrade-palermitano" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span class="font-bold text-white text-sm sm:text-base truncate">Palermitano 👱🏻</span>
                         <span id="palermitano-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                        <span id="palermitano-share" class="structure-share-pill" title="Porcentaje de producción global">0%</span>
                     </div>
                     <span id="palermitano-rate" class="text-xs text-neutral-400 mt-0.5"></span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Toman mucho mate, donde los veas van con su termo, pero se rescatan</span>
@@ -980,9 +994,10 @@
             <!-- Renglón 2: Segunda mejora activa (Gaucho 🧔🏻) -->
             <button id="upgrade-gaucho" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span id="gaucho-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="gaucho-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                        <span id="gaucho-share" class="structure-share-pill" title="Porcentaje de producción global">0%</span>
                     </div>
                     <span id="gaucho-rate" class="text-xs text-neutral-400 mt-0.5"></span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Amargo y retruco, carajo!</span>
@@ -999,9 +1014,10 @@
             <!-- Estructuras 3 a 10 -->
             <button id="upgrade-structure-3" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span id="structure-3-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-3-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                        <span id="structure-3-share" class="structure-share-pill" title="Porcentaje de producción global">0%</span>
                     </div>
                     <span id="structure-3-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">El estudiante convierte 4 mil millones de litros de mate al dia en estudio</span>
@@ -1016,9 +1032,10 @@
             </button>
             <button id="upgrade-structure-4" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span id="structure-4-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-4-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                        <span id="structure-4-share" class="structure-share-pill" title="Porcentaje de producción global">0%</span>
                     </div>
                     <span id="structure-4-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Por cada molécula de mateína que consume escribe una línea de código. Bastante eficiente</span>
@@ -1033,9 +1050,10 @@
             </button>
             <button id="upgrade-structure-5" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span id="structure-5-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-5-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                        <span id="structure-5-share" class="structure-share-pill" title="Porcentaje de producción global">0%</span>
                     </div>
                     <span id="structure-5-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Y algo tienen que hacer todo el día</span>
@@ -1050,9 +1068,10 @@
             </button>
             <button id="upgrade-structure-6" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span id="structure-6-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-6-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                        <span id="structure-6-share" class="structure-share-pill" title="Porcentaje de producción global">0%</span>
                     </div>
                     <span id="structure-6-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Aman toda forma de mate, incluso toman tereré de agua fría. Unos verdaderos psicópatas</span>
@@ -1067,9 +1086,10 @@
             </button>
             <button id="upgrade-structure-7" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span id="structure-7-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-7-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                        <span id="structure-7-share" class="structure-share-pill" title="Porcentaje de producción global">0%</span>
                     </div>
                     <span id="structure-7-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Los verdaderos dueños y creadores de la tradición</span>
@@ -1084,9 +1104,10 @@
             </button>
             <button id="upgrade-structure-8" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span id="structure-8-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-8-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                        <span id="structure-8-share" class="structure-share-pill" title="Porcentaje de producción global">0%</span>
                     </div>
                     <span id="structure-8-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Se dice que una vez vinieron y tomaron un mate tan rico que se llevaron semillas y ahora toda su cultura lo adora como a un dios</span>
@@ -1101,9 +1122,10 @@
             </button>
             <button id="upgrade-structure-9" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span id="structure-9-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-9-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                        <span id="structure-9-share" class="structure-share-pill" title="Porcentaje de producción global">0%</span>
                     </div>
                     <span id="structure-9-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Científicos encontraron un planeta donde la única planta que crece es la Yerba Mate</span>
@@ -1118,9 +1140,10 @@
             </button>
             <button id="upgrade-structure-10" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
                         <span id="structure-10-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-10-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                        <span id="structure-10-share" class="structure-share-pill" title="Porcentaje de producción global">0%</span>
                     </div>
                     <span id="structure-10-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Se dice que Dios se tomó un mate, y como era el primero, escupió y así se creó el universo</span>
@@ -1566,12 +1589,14 @@
 
         const palermitanoBtn = document.getElementById('upgrade-palermitano');
         const palermitanoCountEl = document.getElementById('palermitano-count');
+        const palermitanoShareEl = document.getElementById('palermitano-share');
         const palermitanoCostEl = document.getElementById('palermitano-cost');
         const palermitanoQtyTagEl = document.getElementById('palermitano-qty-tag');
         const palermitanoRateEl = document.getElementById('palermitano-rate');
 
         const gauchoBtn = document.getElementById('upgrade-gaucho');
         const gauchoCountEl = document.getElementById('gaucho-count');
+        const gauchoShareEl = document.getElementById('gaucho-share');
         const gauchoCostEl = document.getElementById('gaucho-cost');
         const gauchoQtyTagEl = document.getElementById('gaucho-qty-tag');
         const gauchoNameEl = document.getElementById('gaucho-name');
@@ -1581,6 +1606,7 @@
             structure,
             button: document.getElementById(`upgrade-structure-${structure.number}`),
             count: document.getElementById(`structure-${structure.number}-count`),
+            share: document.getElementById(`structure-${structure.number}-share`),
             cost: document.getElementById(`structure-${structure.number}-cost`),
             qtyTag: document.getElementById(`structure-${structure.number}-qty-tag`),
             rate: document.getElementById(`structure-${structure.number}-rate`),
@@ -1855,6 +1881,26 @@
             return getCurrentBlend().multiplier;
         }
 
+        function getStructureTotalMps(structure) {
+            const globalFactor = activeGlobalBuff ? activeGlobalBuff.factor : 1;
+            return structure.owned * getEffectiveStructureRate(structure) * getBlendMultiplier() * globalFactor;
+        }
+
+        function formatProductionShare(structureMps, totalMps) {
+            if (!Number.isFinite(structureMps) || !Number.isFinite(totalMps) || totalMps <= 0 || structureMps <= 0) {
+                return '0%';
+            }
+            const pct = (structureMps / totalMps) * 100;
+            if (pct < 0.1) {
+                return '<0.1%';
+            }
+            if (pct >= 99.95) {
+                return '100%';
+            }
+            const rounded = Number(pct.toFixed(1));
+            return `${rounded}%`;
+        }
+
         function getMatesPerSecond() {
             const baseMps = allStructures.reduce(
                 (total, structure) => total + (structure.owned * getEffectiveStructureRate(structure)),
@@ -1864,8 +1910,13 @@
             return baseMps * getBlendMultiplier() * globalFactor;
         }
 
-        function syncUpgradeButton(upgrade, btnEl, countEl, costEl, qtyTagEl = null, nameEl = null) {
+        function syncUpgradeButton(upgrade, btnEl, countEl, costEl, qtyTagEl = null, nameEl = null, shareEl = null, totalMps = 0) {
             countEl.textContent = `x${formatNumber(upgrade.owned)}`;
+
+            if (shareEl) {
+                const structureMps = getStructureTotalMps(upgrade);
+                shareEl.textContent = formatProductionShare(structureMps, totalMps);
+            }
 
             const plan = getPurchasePlan(upgrade);
 
@@ -1971,20 +2022,20 @@
                 button.style.display = historicalTotal >= structure.initialCost / 2 ? 'flex' : 'none';
             });
 
-            syncUpgradeButton(palermitano, palermitanoBtn, palermitanoCountEl, palermitanoCostEl, palermitanoQtyTagEl);
+            syncUpgradeButton(palermitano, palermitanoBtn, palermitanoCountEl, palermitanoCostEl, palermitanoQtyTagEl, null, palermitanoShareEl, mps);
             const palermitanoShown = palermitano.everOwned || count >= palermitano.cost;
             palermitanoRateEl.textContent = palermitanoShown
                 ? `+${formatNumber(getEffectiveStructureRate(palermitano))} mates/seg c/u`
                 : '';
 
-            syncUpgradeButton(gaucho, gauchoBtn, gauchoCountEl, gauchoCostEl, gauchoQtyTagEl, gauchoNameEl);
+            syncUpgradeButton(gaucho, gauchoBtn, gauchoCountEl, gauchoCostEl, gauchoQtyTagEl, gauchoNameEl, gauchoShareEl, mps);
             const gauchoShown = gaucho.everOwned || count >= gaucho.cost;
             gauchoRateEl.textContent = gauchoShown
                 ? `+${formatNumber(getEffectiveStructureRate(gaucho))} mates/seg c/u`
                 : '';
 
-            extraStructureElements.forEach(({ structure, button, count: countEl, cost: costEl, qtyTag, rate, name }) => {
-                syncUpgradeButton(structure, button, countEl, costEl, qtyTag, name);
+            extraStructureElements.forEach(({ structure, button, count: countEl, share: shareEl, cost: costEl, qtyTag, rate, name }) => {
+                syncUpgradeButton(structure, button, countEl, costEl, qtyTag, name, shareEl, mps);
                 const shown = structure.everOwned || count >= structure.cost;
                 rate.textContent = shown
                     ? `+${formatNumber(getEffectiveStructureRate(structure))} mates/seg c/u`
