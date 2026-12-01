@@ -507,63 +507,6 @@
             box-shadow: 0 2px 10px rgba(0, 188, 212, 0.35);
         }
 
-        /* Hada Gorda Sindicalista en pantalla: solo el emoji (sin fondo ni borde),
-           15s total: 5s fade-in, 5s opacidad plena, 5s fade-out */
-        #union-fairy {
-            position: fixed;
-            z-index: 45;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            background: transparent;
-            border: none;
-            padding: 0;
-            margin: 0;
-            cursor: pointer;
-            opacity: 0;
-            outline: none;
-            -webkit-tap-highlight-color: transparent;
-            filter: drop-shadow(0 6px 14px rgba(0, 54, 63, 0.35));
-        }
-
-        #union-fairy.visible {
-            display: flex;
-            animation:
-                fairyLifecycle 15s linear forwards,
-                fairyBob 1.8s ease-in-out infinite;
-        }
-
-        @keyframes fairyLifecycle {
-            0% {
-                opacity: 0;
-            }
-            33.33% {
-                opacity: 1;
-            }
-            66.67% {
-                opacity: 1;
-            }
-            100% {
-                opacity: 0;
-            }
-        }
-
-        @keyframes fairyBob {
-            0%, 100% {
-                transform: translate(-50%, -50%) translateY(0px) scale(1);
-            }
-            50% {
-                transform: translate(-50%, -50%) translateY(-9px) scale(1.06);
-            }
-        }
-
-        .fairy-emoji {
-            font-size: clamp(3rem, 9vw, 4.2rem);
-            line-height: 1;
-            display: block;
-        }
-
-
         /* Botón flotante superior del blend actual: 3% desde el borde superior, encima del contador de mates */
         #blend-top-wrapper {
             position: fixed;
@@ -712,7 +655,6 @@
             gap: 0.85rem;
         }
 
-
         /* Pestaña especial de ofertas tácticas (aparece tras 5 min, luego cada 1-3 min) */
         #tactical-offer-tab {
             position: fixed;
@@ -834,7 +776,7 @@
             cursor: not-allowed;
         }
 
-        /* Banner activo de efecto (15 segundos) */
+        /* Banner activo de efecto temporal */
         #union-buff-banner {
             position: fixed;
             bottom: 82px;
@@ -1141,11 +1083,6 @@
         </button>
     </main>
 
-    <!-- Hada Gorda Sindicalista en pantalla (solo el emoji, 15s total: 5s fade-in, 5s plena, 5s fade-out) -->
-    <button id="union-fairy" type="button" aria-label="Hada Gorda Sindicalista">
-        <span class="fairy-emoji">🧚</span>
-    </button>
-
     <!-- Hada especial al tener D I O S (emoji de mate) -->
     <button id="divine-mate-fairy" type="button" aria-label="Reinicio de prestigio con nuevo blend de yerba mate">
         <span class="divine-mate-emoji">🧉</span>
@@ -1216,8 +1153,8 @@
     <!-- Banner de efecto activo -->
     <div id="union-buff-banner" aria-live="polite">
         <div class="flex items-center justify-between gap-2 text-xs sm:text-sm font-bold">
-            <span id="union-buff-text">🧚 Hada Gorda Sindicalista activa</span>
-            <span id="union-buff-seconds">15s</span>
+            <span id="union-buff-text">⚡ Mejora activa</span>
+            <span id="union-buff-seconds">30s</span>
         </div>
         <div class="buff-progress-track">
             <div id="union-buff-bar" class="buff-progress-bar"></div>
@@ -1225,6 +1162,102 @@
     </div>
 
     <script>
+        // Motor de sonido con Web Audio API (sin archivos externos)
+        const SoundEngine = (() => {
+            let ctx = null;
+
+            function getContext() {
+                if (typeof window === 'undefined') return null;
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return null;
+                if (!ctx) {
+                    ctx = new AudioCtx();
+                }
+                if (ctx.state === 'suspended') {
+                    ctx.resume().catch(() => {});
+                }
+                return ctx;
+            }
+
+            function unlockOnGesture() {
+                getContext();
+            }
+
+            if (typeof document !== 'undefined') {
+                document.addEventListener('pointerdown', unlockOnGesture, { once: true, passive: true });
+                document.addEventListener('keydown', unlockOnGesture, { once: true, passive: true });
+            }
+
+            function playTone({ freqStart, freqEnd, duration = 0.08, type = 'sine', gainPeak = 0.12, delay = 0 }) {
+                const audioCtx = getContext();
+                if (!audioCtx) return;
+
+                const startTime = audioCtx.currentTime + delay;
+                const endTime = startTime + duration;
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freqStart, startTime);
+                if (typeof freqEnd === 'number') {
+                    osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), endTime);
+                }
+
+                gain.gain.setValueAtTime(0.0001, startTime);
+                gain.gain.linearRampToValueAtTime(gainPeak, startTime + Math.min(0.015, duration * 0.25));
+                gain.gain.exponentialRampToValueAtTime(0.0001, endTime);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start(startTime);
+                osc.stop(endTime + 0.01);
+            }
+
+            function playMateTap() {
+                const jitter = 0.94 + Math.random() * 0.14;
+                playTone({
+                    freqStart: 230 * jitter,
+                    freqEnd: 460 * jitter,
+                    duration: 0.075,
+                    type: 'sine',
+                    gainPeak: 0.14
+                });
+            }
+
+            function playBuy() {
+                playTone({ freqStart: 440, freqEnd: 554.37, duration: 0.07, type: 'triangle', gainPeak: 0.12, delay: 0 });
+                playTone({ freqStart: 554.37, freqEnd: 659.25, duration: 0.09, type: 'triangle', gainPeak: 0.12, delay: 0.06 });
+            }
+
+            function playUnlock() {
+                playTone({ freqStart: 587.33, freqEnd: 783.99, duration: 0.09, type: 'sine', gainPeak: 0.11, delay: 0 });
+                playTone({ freqStart: 783.99, freqEnd: 1046.5, duration: 0.14, type: 'sine', gainPeak: 0.11, delay: 0.08 });
+            }
+
+            function playPrestige() {
+                const notes = [523.25, 659.25, 783.99, 1046.5];
+                notes.forEach((n, idx) => {
+                    playTone({
+                        freqStart: n,
+                        freqEnd: n * 1.02,
+                        duration: 0.14,
+                        type: 'triangle',
+                        gainPeak: 0.12,
+                        delay: idx * 0.075
+                    });
+                });
+            }
+
+            return {
+                playMateTap,
+                playBuy,
+                playUnlock,
+                playPrestige
+            };
+        })();
+
         // Estado principal del juego
         let count = 0;
         let historicalTotal = 0;
@@ -1237,8 +1270,8 @@
             displayName: 'Palermitano 👱🏻',
             initialCost: 100,
             cost: 100,
-            rate: 0.5,        // 0.5 mates por segundo
-            growth: 1.12      // +12% respecto al precio anterior
+            rate: 0.5,
+            growth: 1.12
         };
 
         // Estado de la mejora: Gaucho 🧔🏻
@@ -1246,8 +1279,8 @@
             owned: 0,
             initialCost: 1120,
             cost: 1120,
-            rate: 7,          // 7 mates por segundo
-            growth: 1.12,     // +12% respecto al precio anterior
+            rate: 7,
+            growth: 1.12,
             nameUnlocked: false,
             displayName: 'Gaucho 🧔🏻'
         };
@@ -1304,19 +1337,11 @@
             return a * 10;
         }
 
-        // Estado del Hada Gorda Sindicalista
-        const FAIRY_SCREEN_DURATION_MS = 15000;
-        const FAIRY_BUFF_DURATION_MS = 15000;
-        const FAIRY_INTERVAL_MS = 7 * 60 * 1000;
-        const FAIRY_CLICK_ODDS = 256;
-        const FAIRY_COOLDOWN_MS = 2 * 60 * 1000;
-
-        let fairySpawnTimeout = null;
-        let fairyHideTimeout = null;
+        // Estado de mejora temporal activa sobre estructura
         let activeUnionBuff = null;
         let fairyCooldownUntil = 0;
 
-        // Estado del prestigio / blends (declarado antes de updateUI)
+        // Estado del prestigio / blends
         const MATE_BLENDS = [
             { name: 'Chamigo', multiplier: 1 },
             { name: 'Suave de Campo', multiplier: 2.5 },
@@ -1337,7 +1362,7 @@
         const DIVINE_FAIRY_DURATION_MS = 16000;
         const DIVINE_FAIRY_INTERVAL_MS = 45000;
 
-        // Estado de mejora temporal (declarado antes de updateUI)
+        // Estado de mejora temporal (elección)
         const FIRST_TACTICAL_MIN_MS = 5 * 60 * 1000;
         const FIRST_TACTICAL_JITTER_MS = 60 * 1000;
         const SUBSEQUENT_TACTICAL_MIN_MS = 1 * 60 * 1000;
@@ -1370,7 +1395,6 @@
         const mutationsDrawer = document.getElementById('mutations-drawer');
         const closeMutationsBtn = document.getElementById('close-mutations-btn');
         const mutationsList = document.getElementById('mutations-list');
-        const unionFairyBtn = document.getElementById('union-fairy');
         const unionBuffBanner = document.getElementById('union-buff-banner');
         const unionBuffText = document.getElementById('union-buff-text');
         const unionBuffSeconds = document.getElementById('union-buff-seconds');
@@ -1395,13 +1419,11 @@
         const structureBoostPreview = document.getElementById('structure-boost-preview');
         const chooseGlobalBoostBtn = document.getElementById('choose-global-boost-btn');
 
-        function isAnyFairyBusy() {
-            const unionVisible = unionFairyBtn && unionFairyBtn.classList.contains('visible');
+        function isDivineFairyBusy() {
             const divineVisible = divineMateFairyBtn && divineMateFairyBtn.classList.contains('visible');
-            const buffRunning = Boolean(activeUnionBuff);
             const modalOpen = prestigeModal && prestigeModal.classList.contains('open');
             const inCooldown = performance.now() < fairyCooldownUntil;
-            return unionVisible || divineVisible || buffRunning || modalOpen || inCooldown;
+            return divineVisible || modalOpen || inCooldown;
         }
 
         const palermitanoBtn = document.getElementById('upgrade-palermitano');
@@ -1442,13 +1464,13 @@
                 structure.cost = structure.initialCost * Math.pow(structure.growth, structure.owned);
                 structure.rate *= 2;
                 structure.mutationLevel += 1;
+                SoundEngine.playBuy();
                 updateUI();
             });
             mutationsList.appendChild(row);
             mutationButtons.push({ structure, row, title, detail, button });
         });
 
-        // Frases típicas con comillas simples escapadas correctamente
         const STRUCTURE_QUOTES = {
             0: [
                 'Hay una nueva cervecería por acá. Si, otra más.',
@@ -1794,6 +1816,7 @@
                 mutationsTab.disabled = false;
                 mutationsTab.classList.remove('locked-slot');
                 mutationsTab.setAttribute('aria-label', 'Abrir menú de mejoras');
+                SoundEngine.playUnlock();
             }
 
             mutationButtons.forEach(({ structure, row, title, detail, button }) => {
@@ -1830,6 +1853,7 @@
             upgrade.owned += 1;
             upgrade.everOwned = true;
             upgrade.cost = upgrade.cost * upgrade.growth;
+            SoundEngine.playBuy();
 
             if (upgrade === palermitano && palermitano.owned >= 1) {
                 rightTab.disabled = false;
@@ -1855,6 +1879,7 @@
             if (!factoryUnlocked && count >= 100) {
                 factoryUnlocked = true;
                 bottomDock.classList.add('unlocked');
+                SoundEngine.playUnlock();
             }
         }
 
@@ -1943,42 +1968,6 @@
             }
         });
 
-        function getEligibleFairyStructures() {
-            return allStructures.slice(0, allStructures.length - 1).filter(s => s.owned > 0);
-        }
-
-        function hideUnionFairy() {
-            if (fairyHideTimeout) {
-                clearTimeout(fairyHideTimeout);
-                fairyHideTimeout = null;
-            }
-            unionFairyBtn.classList.remove('visible');
-        }
-
-        function spawnUnionFairy() {
-            if (isAnyFairyBusy()) return;
-            if (getEligibleFairyStructures().length === 0) return;
-
-            const marginX = 75;
-            const marginY = 110;
-            const maxX = Math.max(marginX + 20, window.innerWidth - marginX);
-            const maxY = Math.max(marginY + 20, window.innerHeight - marginY);
-
-            const x = marginX + Math.random() * (maxX - marginX);
-            const y = marginY + Math.random() * (maxY - marginY);
-
-            unionFairyBtn.style.left = `${x}px`;
-            unionFairyBtn.style.top = `${y}px`;
-            unionFairyBtn.classList.remove('visible');
-            void unionFairyBtn.offsetWidth;
-            unionFairyBtn.classList.add('visible');
-
-            if (fairyHideTimeout) clearTimeout(fairyHideTimeout);
-            fairyHideTimeout = setTimeout(() => {
-                hideUnionFairy();
-            }, FAIRY_SCREEN_DURATION_MS);
-        }
-
         function clearActiveUnionBuff() {
             if (activeUnionBuff) {
                 activeUnionBuff.structure.unionMultiplier = 1;
@@ -1986,46 +1975,6 @@
             }
             unionBuffBanner.classList.remove('active');
             updateUI();
-        }
-
-        function activateUnionFairyEffect() {
-            const eligible = getEligibleFairyStructures();
-            if (eligible.length === 0) return;
-
-            const chosen = eligible[Math.floor(Math.random() * eligible.length)];
-            const nextStructure = allStructures[chosen.index + 1];
-            const factor = nextStructure ? (nextStructure.baseRate / chosen.baseRate) : 1;
-
-            if (activeUnionBuff) {
-                activeUnionBuff.structure.unionMultiplier = 1;
-            }
-
-            chosen.unionMultiplier = factor;
-            activeUnionBuff = {
-                structure: chosen,
-                factor,
-                startedAt: performance.now(),
-                durationMs: FAIRY_BUFF_DURATION_MS
-            };
-
-            const labelName = chosen.displayName || `Estructura ${chosen.number}`;
-            unionBuffText.textContent = `El Hada Gorda Sindicalista mejoro a tus ${labelName} y ahora toman más mate!`;
-            unionBuffBanner.classList.add('active');
-            updateUI();
-        }
-
-        unionFairyBtn.addEventListener('click', () => {
-            hideUnionFairy();
-            fairyCooldownUntil = performance.now() + FAIRY_COOLDOWN_MS;
-            activateUnionFairyEffect();
-        });
-
-        function schedulePeriodicFairy() {
-            if (fairySpawnTimeout) clearTimeout(fairySpawnTimeout);
-            fairySpawnTimeout = setTimeout(() => {
-                spawnUnionFairy();
-                schedulePeriodicFairy();
-            }, FAIRY_INTERVAL_MS);
         }
 
         function spawnFloatingPlus(x, y, amount = 1) {
@@ -2057,6 +2006,8 @@
         }
 
         function handleMateTap(event) {
+            SoundEngine.playMateTap();
+
             const globalFactor = activeGlobalBuff ? activeGlobalBuff.factor : 1;
             const tapGain = getBlendMultiplier() * globalFactor;
             count += tapGain;
@@ -2065,10 +2016,6 @@
 
             if (hasDivineStructure() && Math.floor(Math.random() * 24) === 0) {
                 spawnDivineMateFairy();
-            }
-
-            if (Math.floor(Math.random() * FAIRY_CLICK_ODDS) === 0) {
-                spawnUnionFairy();
             }
 
             updateUI();
@@ -2136,7 +2083,7 @@
 
         function spawnDivineMateFairy() {
             if (!hasDivineStructure()) return;
-            if (isAnyFairyBusy()) return;
+            if (isDivineFairyBusy()) return;
 
             const marginX = 85;
             const marginY = 125;
@@ -2151,6 +2098,7 @@
             divineMateFairyBtn.classList.remove('visible');
             void divineMateFairyBtn.offsetWidth;
             divineMateFairyBtn.classList.add('visible');
+            SoundEngine.playUnlock();
 
             if (divineFairyHideTimeout) clearTimeout(divineFairyHideTimeout);
             divineFairyHideTimeout = setTimeout(() => {
@@ -2179,6 +2127,7 @@
 
             currentBlendIndex += 1;
             hasPrestigedBefore = true;
+            SoundEngine.playPrestige();
 
             count = 0;
             historicalTotal = 0;
@@ -2193,12 +2142,8 @@
             rightTab.classList.add('locked-slot');
             rightTab.setAttribute('aria-label', 'Segundo panel bloqueado');
 
-            if (activeUnionBuff) {
-                activeUnionBuff.structure.unionMultiplier = 1;
-                activeUnionBuff = null;
-                unionBuffBanner.classList.remove('active');
-            }
-            hideUnionFairy();
+            clearActiveUnionBuff();
+            activeGlobalBuff = null;
             hideDivineMateFairy();
 
             allStructures.forEach((structure) => {
@@ -2279,6 +2224,7 @@
                     tacticalOfferCountdownBubble.classList.add('visible');
                     tacticalOfferCountdownBubble.classList.remove('hidden-state');
                 }
+                SoundEngine.playUnlock();
             }, delayMs);
         }
 
@@ -2334,6 +2280,7 @@
             const labelName = chosen.displayName || `Estructura ${chosen.number}`;
             unionBuffText.textContent = `Mejora activa: tus ${labelName} producen más durante 30s!`;
             unionBuffBanner.classList.add('active');
+            SoundEngine.playBuy();
             consumeTacticalOfferAndScheduleNext();
             updateUI();
         }
@@ -2352,6 +2299,7 @@
 
             unionBuffText.textContent = `Producción global x${GLOBAL_BOOST_FACTOR} activa durante 10s!`;
             unionBuffBanner.classList.add('active');
+            SoundEngine.playBuy();
             consumeTacticalOfferAndScheduleNext();
             updateUI();
         }
@@ -2408,7 +2356,6 @@
         }, 100);
 
         scheduleNextTacticalOffer();
-        schedulePeriodicFairy();
         updateUI();
     </script>
 </body>
