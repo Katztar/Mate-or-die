@@ -1252,10 +1252,7 @@
             displayName: 'Gaucho 🧔🏻'
         };
 
-        // Estructuras 3 a 10.
-        // Cada estructura toma como base la estructura inmediatamente anterior:
-        // costo x15, x16, x17... y producción x15, x14, x13...
-        // Cada estructura aumenta su propio costo un 12% después de cada compra.
+        // Estructuras 3 a 10
         const extraStructures = [];
         let previousInitialCost = gaucho.cost;
         let previousRate = gaucho.rate;
@@ -1292,8 +1289,6 @@
             previousRate = rate;
         }
 
-        // Las mejoras genéticas consumen unidades de su estructura correspondiente.
-        // Requisitos por nivel: 10, 20, 30, 50, 80... (Fibonacci x 10).
         const allStructures = [palermitano, gaucho, ...extraStructures];
         allStructures.forEach((structure, idx) => {
             structure.index = idx;
@@ -1310,25 +1305,53 @@
         }
 
         // Estado del Hada Gorda Sindicalista
-        const FAIRY_SCREEN_DURATION_MS = 15000;   // 15 segundos en pantalla (5s fade-in + 5s plena + 5s fade-out)
-        const FAIRY_BUFF_DURATION_MS = 15000;     // 15 segundos de efecto
-        const FAIRY_INTERVAL_MS = 7 * 60 * 1000;  // Cada 7 minutos
-        const FAIRY_CLICK_ODDS = 256;             // 1 en 256 por toque en el mate
+        const FAIRY_SCREEN_DURATION_MS = 15000;
+        const FAIRY_BUFF_DURATION_MS = 15000;
+        const FAIRY_INTERVAL_MS = 7 * 60 * 1000;
+        const FAIRY_CLICK_ODDS = 256;
+        const FAIRY_COOLDOWN_MS = 2 * 60 * 1000;
 
-        const FAIRY_COOLDOWN_MS = 2 * 60 * 1000; // 2 minutos tras activar un hada
         let fairySpawnTimeout = null;
         let fairyHideTimeout = null;
-        let activeUnionBuff = null; // { structure, factor, startedAt, durationMs }
+        let activeUnionBuff = null;
         let fairyCooldownUntil = 0;
 
-        function isAnyFairyBusy() {
-            const unionVisible = unionFairyBtn && unionFairyBtn.classList.contains('visible');
-            const divineVisible = divineMateFairyBtn && divineMateFairyBtn.classList.contains('visible');
-            const buffRunning = Boolean(activeUnionBuff);
-            const modalOpen = prestigeModal && prestigeModal.classList.contains('open');
-            const inCooldown = performance.now() < fairyCooldownUntil;
-            return unionVisible || divineVisible || buffRunning || modalOpen || inCooldown;
-        }
+        // Estado del prestigio / blends (declarado antes de updateUI)
+        const MATE_BLENDS = [
+            { name: 'Chamigo', multiplier: 1 },
+            { name: 'Suave de Campo', multiplier: 2.5 },
+            { name: 'Barbacuá Ahumado', multiplier: 6 },
+            { name: 'Canchada del Monte', multiplier: 15 },
+            { name: 'Molienda Artesanal', multiplier: 35 },
+            { name: 'Estacionada 24 Meses', multiplier: 80 },
+            { name: 'Palo Alto de Estancia', multiplier: 180 },
+            { name: 'Yuyos Serranos', multiplier: 400 },
+            { name: 'Reserva del Cacique', multiplier: 900 },
+            { name: 'Mate Cósmico', multiplier: 2000 }
+        ];
+
+        let currentBlendIndex = 0;
+        let hasPrestigedBefore = false;
+        let blendBubbleOpen = false;
+        let divineFairyHideTimeout = null;
+        const DIVINE_FAIRY_DURATION_MS = 16000;
+        const DIVINE_FAIRY_INTERVAL_MS = 45000;
+
+        // Estado de mejora temporal (declarado antes de updateUI)
+        const FIRST_TACTICAL_MIN_MS = 5 * 60 * 1000;
+        const FIRST_TACTICAL_JITTER_MS = 60 * 1000;
+        const SUBSEQUENT_TACTICAL_MIN_MS = 1 * 60 * 1000;
+        const SUBSEQUENT_TACTICAL_MAX_MS = 3 * 60 * 1000;
+        const TACTICAL_OFFER_LIFETIME_MS = 5 * 1000;
+        const STRUCTURE_BOOST_DURATION_MS = 30 * 1000;
+        const GLOBAL_BOOST_DURATION_MS = 10 * 1000;
+        const GLOBAL_BOOST_FACTOR = 3;
+
+        let hasShownFirstTacticalOffer = false;
+        let tacticalOfferAvailable = false;
+        let tacticalOfferExpiresAt = 0;
+        let tacticalOfferTimeout = null;
+        let activeGlobalBuff = null;
 
         // Referencias al DOM
         const mateBtn = document.getElementById('mate-btn');
@@ -1353,13 +1376,39 @@
         const unionBuffSeconds = document.getElementById('union-buff-seconds');
         const unionBuffBar = document.getElementById('union-buff-bar');
 
-        // Referencias de la mejora Palermitano
+        const blendTopWrapper = document.getElementById('blend-top-wrapper');
+        const blendPillBtn = document.getElementById('blend-pill-btn');
+        const currentBlendLabel = document.getElementById('current-blend-label');
+        const blendInfoBubble = document.getElementById('blend-info-bubble');
+        const divineMateFairyBtn = document.getElementById('divine-mate-fairy');
+        const prestigeModal = document.getElementById('prestige-modal');
+        const prestigeSummary = document.getElementById('prestige-summary');
+        const closePrestigeModalBtn = document.getElementById('close-prestige-modal-btn');
+        const cancelPrestigeBtn = document.getElementById('cancel-prestige-btn');
+        const confirmPrestigeBtn = document.getElementById('confirm-prestige-btn');
+
+        const tacticalOfferCountdownBubble = document.getElementById('tactical-offer-countdown-bubble');
+        const tacticalOfferTab = document.getElementById('tactical-offer-tab');
+        const tacticalChoiceModal = document.getElementById('tactical-choice-modal');
+        const closeTacticalModalBtn = document.getElementById('close-tactical-modal-btn');
+        const chooseStructureBoostBtn = document.getElementById('choose-structure-boost-btn');
+        const structureBoostPreview = document.getElementById('structure-boost-preview');
+        const chooseGlobalBoostBtn = document.getElementById('choose-global-boost-btn');
+
+        function isAnyFairyBusy() {
+            const unionVisible = unionFairyBtn && unionFairyBtn.classList.contains('visible');
+            const divineVisible = divineMateFairyBtn && divineMateFairyBtn.classList.contains('visible');
+            const buffRunning = Boolean(activeUnionBuff);
+            const modalOpen = prestigeModal && prestigeModal.classList.contains('open');
+            const inCooldown = performance.now() < fairyCooldownUntil;
+            return unionVisible || divineVisible || buffRunning || modalOpen || inCooldown;
+        }
+
         const palermitanoBtn = document.getElementById('upgrade-palermitano');
         const palermitanoCountEl = document.getElementById('palermitano-count');
         const palermitanoCostEl = document.getElementById('palermitano-cost');
         const palermitanoRateEl = document.getElementById('palermitano-rate');
 
-        // Referencias de la mejora Gaucho
         const gauchoBtn = document.getElementById('upgrade-gaucho');
         const gauchoCountEl = document.getElementById('gaucho-count');
         const gauchoCostEl = document.getElementById('gaucho-cost');
@@ -1390,8 +1439,6 @@
                 const requirement = fibonacciRequirement(structure.mutationLevel);
                 if (structure.owned < requirement) return;
                 structure.owned -= requirement;
-                // El precio de la próxima unidad se recalcula según la cantidad
-                // que queda, para que consumir estructuras también retroceda su costo.
                 structure.cost = structure.initialCost * Math.pow(structure.growth, structure.owned);
                 structure.rate *= 2;
                 structure.mutationLevel += 1;
@@ -1401,7 +1448,7 @@
             mutationButtons.push({ structure, row, title, detail, button });
         });
 
-        // Frases típicas que aparecen de derecha a izquierda según cada estructura comprada
+        // Frases típicas con comillas simples escapadas correctamente
         const STRUCTURE_QUOTES = {
             0: [
                 'Hay una nueva cervecería por acá. Si, otra más.',
@@ -1428,7 +1475,7 @@
             ],
             4: [
                 '*Le da un sorbo largo* vas a tener que ir acá a la vuelta, pero ya cerró.',
-                "¿No vamo' a pode' come' ma' micochito?.'",
+                '¿No vamo' a pode' come' ma' micochito?.'',
                 'Sin la fotocopia del DNI no puedo hacer nada.',
                 'Vas a tener que volver otro día, mañana no, que hay paro.'
             ],
@@ -1515,7 +1562,6 @@
             el.className = 'people-marquee-quote';
             el.textContent = quoteText;
 
-            // Velocidad reducida y constante por renglón para que no se encimen
             const pxPerSecond = 42;
             track.appendChild(el);
 
@@ -1529,7 +1575,6 @@
                 el.remove();
             });
 
-            // Espera a que el mensaje actual avance lo suficiente para que haya espacio limpio detrás
             const spacingGapPx = 110;
             const gapMs = Math.round(((textWidth + spacingGapPx) / pxPerSecond) * 1000);
             const nextDelayMs = Math.max(gapMs, Math.round(durationMs * 0.72));
@@ -1613,9 +1658,26 @@
             return structure.rate * (structure.unionMultiplier || 1);
         }
 
-        /**
-         * Calcula la producción total por segundo actual
-         */
+        function getCurrentBlend() {
+            return MATE_BLENDS[Math.min(currentBlendIndex, MATE_BLENDS.length - 1)];
+        }
+
+        function getNextBlend() {
+            if (currentBlendIndex + 1 < MATE_BLENDS.length) {
+                return MATE_BLENDS[currentBlendIndex + 1];
+            }
+            const last = MATE_BLENDS[MATE_BLENDS.length - 1];
+            const extraSteps = (currentBlendIndex + 1) - (MATE_BLENDS.length - 1);
+            return {
+                name: `${last.name} +${extraSteps}`,
+                multiplier: Number((last.multiplier * Math.pow(2.2, extraSteps)).toFixed(2))
+            };
+        }
+
+        function getBlendMultiplier() {
+            return getCurrentBlend().multiplier;
+        }
+
         function getMatesPerSecond() {
             const baseMps = allStructures.reduce(
                 (total, structure) => total + (structure.owned * getEffectiveStructureRate(structure)),
@@ -1625,9 +1687,6 @@
             return baseMps * getBlendMultiplier() * globalFactor;
         }
 
-        /**
-         * Actualiza el estado visual y habilitación de un botón de mejora
-         */
         function syncUpgradeButton(upgrade, btnEl, countEl, costEl, nameEl = null) {
             countEl.textContent = `x${formatNumber(upgrade.owned)}`;
 
@@ -1662,9 +1721,35 @@
             }
         }
 
-        /**
-         * Actualiza los valores visuales del contador, MPS y estado de compras
-         */
+        function updateBlendTopUI() {
+            const blend = getCurrentBlend();
+            currentBlendLabel.textContent = `Blend: ${blend.name}`;
+
+            const anyDrawerOpen =
+                upgradesDrawer.classList.contains('open') ||
+                rightDrawer.classList.contains('open') ||
+                mutationsDrawer.classList.contains('open') ||
+                prestigeModal.classList.contains('open') ||
+                tacticalChoiceModal.classList.contains('open');
+
+            if (tacticalOfferTab) {
+                tacticalOfferTab.classList.toggle('hidden-state', anyDrawerOpen || !tacticalOfferAvailable);
+            }
+            if (tacticalOfferCountdownBubble) {
+                tacticalOfferCountdownBubble.classList.toggle('hidden-state', anyDrawerOpen || !tacticalOfferAvailable);
+            }
+
+            blendTopWrapper.classList.toggle('hidden-behind-drawer', anyDrawerOpen);
+
+            if (blendBubbleOpen) {
+                if (!hasPrestigedBefore) {
+                    blendInfoBubble.textContent = 'Desbloquea prestigio para poder conseguir otros blends';
+                } else {
+                    blendInfoBubble.textContent = `Producción actual: x${formatNumber(blend.multiplier)}`;
+                }
+            }
+        }
+
         function updateUI() {
             scoreEl.textContent = formatNumber(Math.floor(count));
             historicTotalEl.textContent = `Total histórico: ${formatNumber(Math.floor(historicalTotal))}`;
@@ -1703,7 +1788,6 @@
                     : '';
             });
 
-            // La pestaña genética se desbloquea al tener 10 unidades de cualquier estructura.
             if (!mutationsUnlocked && allStructures.some(structure => structure.owned >= 10)) {
                 mutationsUnlocked = true;
                 mutationsTab.textContent = '🧬';
@@ -1715,8 +1799,6 @@
             mutationButtons.forEach(({ structure, row, title, detail, button }) => {
                 const requirement = fibonacciRequirement(structure.mutationLevel);
 
-                // Al igual que las estructuras, cada mejora genética permanece oculta
-                // hasta alcanzar el mínimo de estructuras requerido para desbloquearla.
                 if (!structure.mutationRevealed && (structure.owned >= requirement || structure.mutationLevel > 0)) {
                     structure.mutationRevealed = true;
                     row.style.display = 'flex';
@@ -1861,9 +1943,7 @@
             }
         });
 
-        // Lógica del Hada Gorda Sindicalista
         function getEligibleFairyStructures() {
-            // Excluye D I O S (última estructura, índice 9) por ahora, ya que tendrá caso especial aparte
             return allStructures.slice(0, allStructures.length - 1).filter(s => s.owned > 0);
         }
 
@@ -1914,9 +1994,6 @@
 
             const chosen = eligible[Math.floor(Math.random() * eligible.length)];
             const nextStructure = allStructures[chosen.index + 1];
-
-            // Factor = base de la siguiente estructura / base de la estructura elegida.
-            // Se aplica sobre el valor actual de producción (conservando mejoras genéticas).
             const factor = nextStructure ? (nextStructure.baseRate / chosen.baseRate) : 1;
 
             if (activeUnionBuff) {
@@ -1974,6 +2051,11 @@
             ripple.addEventListener('animationend', () => ripple.remove());
         }
 
+        function hasDivineStructure() {
+            const diosStructure = allStructures.find(s => s.number === 10);
+            return Boolean(diosStructure && diosStructure.owned > 0);
+        }
+
         function handleMateTap(event) {
             const globalFactor = activeGlobalBuff ? activeGlobalBuff.factor : 1;
             const tapGain = getBlendMultiplier() * globalFactor;
@@ -1985,7 +2067,6 @@
                 spawnDivineMateFairy();
             }
 
-            // Probabilidad de 1 en 256 por clic en el mate
             if (Math.floor(Math.random() * FAIRY_CLICK_ODDS) === 0) {
                 spawnUnionFairy();
             }
@@ -2027,92 +2108,6 @@
             }
         });
 
-        
-        // Sistema de prestigio: Blends de yerba mate
-        // Blend inicial / base: "Chamigo" (multiplicador x1).
-        // Al tener al menos 1 unidad de "D I O S 🧿", aparece el hada especial (🧉) para reiniciar y subir de blend.
-        const MATE_BLENDS = [
-            { name: 'Chamigo', multiplier: 1 },
-            { name: 'Suave de Campo', multiplier: 2.5 },
-            { name: 'Barbacuá Ahumado', multiplier: 6 },
-            { name: 'Canchada del Monte', multiplier: 15 },
-            { name: 'Molienda Artesanal', multiplier: 35 },
-            { name: 'Estacionada 24 Meses', multiplier: 80 },
-            { name: 'Palo Alto de Estancia', multiplier: 180 },
-            { name: 'Yuyos Serranos', multiplier: 400 },
-            { name: 'Reserva del Cacique', multiplier: 900 },
-            { name: 'Mate Cósmico', multiplier: 2000 }
-        ];
-
-        let currentBlendIndex = 0;
-        let hasPrestigedBefore = false;
-        let blendBubbleOpen = false;
-        let divineFairyHideTimeout = null;
-        let divineFairyPeriodicTimeout = null;
-        const DIVINE_FAIRY_DURATION_MS = 16000;
-        const DIVINE_FAIRY_INTERVAL_MS = 45000;
-
-        const blendTopWrapper = document.getElementById('blend-top-wrapper');
-        const blendPillBtn = document.getElementById('blend-pill-btn');
-        const currentBlendLabel = document.getElementById('current-blend-label');
-        const blendInfoBubble = document.getElementById('blend-info-bubble');
-        const divineMateFairyBtn = document.getElementById('divine-mate-fairy');
-        const prestigeModal = document.getElementById('prestige-modal');
-        const prestigeSummary = document.getElementById('prestige-summary');
-        const closePrestigeModalBtn = document.getElementById('close-prestige-modal-btn');
-        const cancelPrestigeBtn = document.getElementById('cancel-prestige-btn');
-        const confirmPrestigeBtn = document.getElementById('confirm-prestige-btn');
-
-        function getCurrentBlend() {
-            return MATE_BLENDS[Math.min(currentBlendIndex, MATE_BLENDS.length - 1)];
-        }
-
-        function getNextBlend() {
-            if (currentBlendIndex + 1 < MATE_BLENDS.length) {
-                return MATE_BLENDS[currentBlendIndex + 1];
-            }
-            const last = MATE_BLENDS[MATE_BLENDS.length - 1];
-            const extraSteps = (currentBlendIndex + 1) - (MATE_BLENDS.length - 1);
-            return {
-                name: `${last.name} +${extraSteps}`,
-                multiplier: Number((last.multiplier * Math.pow(2.2, extraSteps)).toFixed(2))
-            };
-        }
-
-        function getBlendMultiplier() {
-            return getCurrentBlend().multiplier;
-        }
-
-        function updateBlendTopUI() {
-            const blend = getCurrentBlend();
-            currentBlendLabel.textContent = `Blend: ${blend.name}`;
-
-            const anyDrawerOpen =
-                upgradesDrawer.classList.contains('open') ||
-                rightDrawer.classList.contains('open') ||
-                mutationsDrawer.classList.contains('open') ||
-                prestigeModal.classList.contains('open') ||
-                tacticalChoiceModal.classList.contains('open');
-
-            if (tacticalOfferTab) {
-                tacticalOfferTab.classList.toggle('hidden-state', anyDrawerOpen || !tacticalOfferAvailable);
-            }
-            if (tacticalOfferCountdownBubble) {
-                tacticalOfferCountdownBubble.classList.toggle('hidden-state', anyDrawerOpen || !tacticalOfferAvailable);
-            }
-
-            blendTopWrapper.classList.toggle('hidden-behind-drawer', anyDrawerOpen);
-
-
-            if (blendBubbleOpen) {
-                if (!hasPrestigedBefore) {
-                    blendInfoBubble.textContent = 'Desbloquea prestigio para poder conseguir otros blends';
-                } else {
-                    blendInfoBubble.textContent = `Producción actual: x${formatNumber(blend.multiplier)}`;
-                }
-            }
-        }
-
         function toggleBlendBubble(forceState = null) {
             blendBubbleOpen = typeof forceState === 'boolean' ? forceState : !blendBubbleOpen;
             blendInfoBubble.classList.toggle('open', blendBubbleOpen);
@@ -2130,11 +2125,6 @@
                 toggleBlendBubble(false);
             }
         });
-
-        function hasDivineStructure() {
-            const diosStructure = allStructures.find(s => s.number === 10);
-            return Boolean(diosStructure && diosStructure.owned > 0);
-        }
 
         function hideDivineMateFairy() {
             if (divineFairyHideTimeout) {
@@ -2190,7 +2180,6 @@
             currentBlendIndex += 1;
             hasPrestigedBefore = true;
 
-            // Reinicia la progresión de la partida manteniendo el nuevo blend
             count = 0;
             historicalTotal = 0;
             factoryUnlocked = false;
@@ -2255,33 +2244,6 @@
                 spawnDivineMateFairy();
             }
         }, DIVINE_FAIRY_INTERVAL_MS);
-
-        
-        // Mejora temporal elegible: Estructura (30s) o Producción Global (10s)
-        // Primera aparición: aleatoria luego de 5 minutos (300,000 ms).
-        // Siguientes apariciones: aleatorias entre 1 minuto (60,000 ms) y 3 minutos (180,000 ms).
-        const FIRST_TACTICAL_MIN_MS = 5 * 60 * 1000;
-        const FIRST_TACTICAL_JITTER_MS = 60 * 1000;
-        const SUBSEQUENT_TACTICAL_MIN_MS = 1 * 60 * 1000;
-        const SUBSEQUENT_TACTICAL_MAX_MS = 3 * 60 * 1000;
-        const TACTICAL_OFFER_LIFETIME_MS = 5 * 1000;
-        const STRUCTURE_BOOST_DURATION_MS = 30 * 1000;
-        const GLOBAL_BOOST_DURATION_MS = 10 * 1000;
-        const GLOBAL_BOOST_FACTOR = 3;
-
-        let hasShownFirstTacticalOffer = false;
-        let tacticalOfferAvailable = false;
-        let tacticalOfferExpiresAt = 0;
-        let tacticalOfferTimeout = null;
-        let activeGlobalBuff = null; // { factor, startedAt, durationMs }
-
-        const tacticalOfferCountdownBubble = document.getElementById('tactical-offer-countdown-bubble');
-        const tacticalOfferTab = document.getElementById('tactical-offer-tab');
-        const tacticalChoiceModal = document.getElementById('tactical-choice-modal');
-        const closeTacticalModalBtn = document.getElementById('close-tactical-modal-btn');
-        const chooseStructureBoostBtn = document.getElementById('choose-structure-boost-btn');
-        const structureBoostPreview = document.getElementById('structure-boost-preview');
-        const chooseGlobalBoostBtn = document.getElementById('choose-global-boost-btn');
 
         function expireUnclickedTacticalOffer() {
             tacticalOfferAvailable = false;
@@ -2398,9 +2360,7 @@
         closeTacticalModalBtn.addEventListener('click', closeTacticalChoiceModal);
         chooseStructureBoostBtn.addEventListener('click', activateStructureTacticalBoost);
         chooseGlobalBoostBtn.addEventListener('click', activateGlobalTacticalBoost);
-        scheduleNextTacticalOffer();
 
-        // Bucle principal cada 100 ms: producción pasiva + temporizador del efecto activo
         setInterval(() => {
             const now = performance.now();
 
@@ -2447,6 +2407,7 @@
             }
         }, 100);
 
+        scheduleNextTacticalOffer();
         schedulePeriodicFairy();
         updateUI();
     </script>
