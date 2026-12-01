@@ -1759,6 +1759,11 @@
             const structure = allStructures[structureIndex];
             if (!state || !track || !structure || structure.owned <= 0) return;
 
+            if (state.timeoutId) {
+                clearTimeout(state.timeoutId);
+                state.timeoutId = null;
+            }
+
             const quoteText = pickNextQuoteFromQueue(state, structureIndex);
 
             const el = document.createElement('span');
@@ -1768,21 +1773,31 @@
             const pxPerSecond = 42;
             track.appendChild(el);
 
-            const trackWidth = Math.max(track.clientWidth || 280, 220);
-            const textWidth = Math.max(el.getBoundingClientRect().width || 180, 80);
+            const fallbackTrackWidth = Math.min(Math.round(window.innerWidth * 0.85), 340) - 36;
+            const trackWidth = Math.max(track.clientWidth || fallbackTrackWidth || 280, 220);
+            const estimatedTextWidth = Math.max(quoteText.length * 7.8, 120);
+            const measuredTextWidth = el.getBoundingClientRect().width;
+            const textWidth = Math.max(measuredTextWidth > 10 ? measuredTextWidth : estimatedTextWidth, 80);
             const totalTravelPx = trackWidth + textWidth + 90;
             const durationMs = Math.round((totalTravelPx / pxPerSecond) * 1000);
 
             el.style.animationDuration = `${durationMs}ms`;
-            el.addEventListener('animationend', () => {
-                el.remove();
-            });
+
+            const cleanupQuote = () => {
+                if (el.parentNode) {
+                    el.remove();
+                }
+            };
+            el.addEventListener('animationend', cleanupQuote, { once: true });
+            setTimeout(cleanupQuote, durationMs + 600);
 
             const spacingGapPx = 110;
             const gapMs = Math.round(((textWidth + spacingGapPx) / pxPerSecond) * 1000);
             const nextDelayMs = Math.max(gapMs, Math.round(durationMs * 0.72));
 
+            state.nextDueAt = performance.now() + nextDelayMs;
             state.timeoutId = setTimeout(() => {
+                state.timeoutId = null;
                 if (!rowMarqueeLoops.has(structureIndex)) return;
                 scheduleNextQuoteInTrack(structureIndex);
             }, nextDelayMs);
@@ -1794,12 +1809,24 @@
                 return;
             }
 
-            if (!rowMarqueeLoops.has(structureIndex)) {
-                rowMarqueeLoops.set(structureIndex, {
+            let state = rowMarqueeLoops.get(structureIndex);
+            if (!state) {
+                state = {
                     timeoutId: null,
+                    nextDueAt: 0,
                     queue: buildShuffledQuoteQueue(structureIndex),
                     lastQuote: null
-                });
+                };
+                rowMarqueeLoops.set(structureIndex, state);
+                scheduleNextQuoteInTrack(structureIndex);
+                return;
+            }
+
+            const track = document.getElementById(`people-row-track-${structureIndex}`);
+            const hasActiveQuotes = Boolean(track && track.children.length > 0);
+            const timerOverdue = !state.timeoutId || (state.nextDueAt > 0 && performance.now() > state.nextDueAt + 1200);
+
+            if (!hasActiveQuotes && timerOverdue) {
                 scheduleNextQuoteInTrack(structureIndex);
             }
         }
@@ -2157,6 +2184,7 @@
             rightTab.setAttribute('aria-expanded', 'true');
             syncDockVisibility();
             updateBlendTopUI();
+            updatePeopleRows();
         }
 
         function closeRightMenu() {
