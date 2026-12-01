@@ -518,17 +518,6 @@
             box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
         }
 
-        .structure-share-badge {
-            font-size: 0.72rem;
-            font-weight: 700;
-            padding: 0.1rem 0.45rem;
-            border-radius: 9999px;
-            background-color: rgba(0, 188, 212, 0.16);
-            color: #67e8f9;
-            border: 1px solid rgba(103, 232, 249, 0.32);
-            white-space: nowrap;
-        }
-
         /* La descripción se revela al poder pagar la estructura, y queda visible. */
         .structure-description {
             display: none;
@@ -972,10 +961,9 @@
             <!-- Renglón 1: Primera mejora activa (Palermitano) -->
             <button id="upgrade-palermitano" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
+                    <div class="flex items-center gap-1.5">
                         <span class="font-bold text-white text-sm sm:text-base truncate">Palermitano 👱🏻</span>
                         <span id="palermitano-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
-                        <span id="palermitano-share" class="structure-share-badge">0%</span>
                     </div>
                     <span id="palermitano-rate" class="text-xs text-neutral-400 mt-0.5"></span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Toman mucho mate, donde los veas van con su termo, pero se rescatan</span>
@@ -992,10 +980,9 @@
             <!-- Renglón 2: Segunda mejora activa (Gaucho 🧔🏻) -->
             <button id="upgrade-gaucho" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
+                    <div class="flex items-center gap-1.5">
                         <span id="gaucho-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="gaucho-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
-                        <span id="gaucho-share" class="structure-share-badge">0%</span>
                     </div>
                     <span id="gaucho-rate" class="text-xs text-neutral-400 mt-0.5"></span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Amargo y retruco, carajo!</span>
@@ -1012,10 +999,9 @@
             <!-- Estructuras 3 a 10 -->
             <button id="upgrade-structure-3" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
+                    <div class="flex items-center gap-1.5">
                         <span id="structure-3-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-3-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
-                        <span id="structure-3-share" class="structure-share-badge">0%</span>
                     </div>
                     <span id="structure-3-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">El estudiante convierte 4 mil millones de litros de mate al dia en estudio</span>
@@ -1030,10 +1016,9 @@
             </button>
             <button id="upgrade-structure-4" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
+                    <div class="flex items-center gap-1.5">
                         <span id="structure-4-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-4-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
-                        <span id="structure-4-share" class="structure-share-badge">0%</span>
                     </div>
                     <span id="structure-4-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Por cada molécula de mateína que consume escribe una línea de código. Bastante eficiente</span>
@@ -1048,10 +1033,9 @@
             </button>
             <button id="upgrade-structure-5" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
+                    <div class="flex items-center gap-1.5">
                         <span id="structure-5-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-5-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
-                        <span id="structure-5-share" class="structure-share-badge">0%</span>
                     </div>
                     <span id="structure-5-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Y algo tienen que hacer todo el día</span>
@@ -1066,10 +1050,9 @@
             </button>
             <button id="upgrade-structure-6" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
+                    <div class="flex items-center gap-1.5">
                         <span id="structure-6-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-6-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
-                        <span id="structure-6-share" class="structure-share-badge">0%</span>
                     </div>
                     <span id="structure-6-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Aman toda forma de mate, incluso toman tereré de agua fría. Unos verdaderos psicópatas</span>
@@ -1084,10 +1067,9 @@
             </button>
             <button id="upgrade-structure-7" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
+                    <div class="flex items-center gap-1.5">
                         <span id="structure-7-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-7-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
-                        <span id="structure-7-share" class="structure-share-badge">0%</span>
                     </div>
                     <span id="structure-7-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Los verdaderos dueños y creadores de la tradición</span>
@@ -1102,10 +1084,9 @@
             </button>
             <button id="upgrade-structure-8" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
+                    <div class="flex items-center gap-1.5">
                         <span id="structure-8-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-8-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
-                        <span id="structure-8-share" class="structure-share-badge">0%</span>
                     </div>
                     <span id="structure-8-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Se dice que una vez vinieron y tomaron un mate tan rico que se llevaron semillas y ahora toda su cultura lo adora como a un dios</span>
@@ -1120,10 +1101,9 @@
             </button>
             <button id="upgrade-structure-9" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
+                    <div class="flex items-center gap-1.5">
                         <span id="structure-9-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-9-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
-                        <span id="structure-9-share" class="structure-share-badge">0%</span>
                     </div>
                     <span id="structure-9-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Científicos encontraron un planeta donde la única planta que crece es la Yerba Mate</span>
@@ -1138,10 +1118,9 @@
             </button>
             <button id="upgrade-structure-10" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
                 <div class="flex flex-col min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
+                    <div class="flex items-center gap-1.5">
                         <span id="structure-10-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
                         <span id="structure-10-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
-                        <span id="structure-10-share" class="structure-share-badge">0%</span>
                     </div>
                     <span id="structure-10-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Se dice que Dios se tomó un mate, y como era el primero, escupió y así se creó el universo</span>
@@ -1411,10 +1390,201 @@
             extraStructures.push({
                 number,
                 owned: 0,
-                displayName: structureNames[number] || `Estructura ${number}`, initialCost, cost: initialCost, rate, growth: 1.12, nameUnlocked: false });  previousInitialCost = initialCost; previousRate = rate; }  const allStructures = [palermitano, gaucho, ...extraStructures]; allStructures.forEach((structure, idx) => { structure.index = idx; structure.mutationLevel = 0; structure.baseRate = structure.rate; structure.unionMultiplier = 1; structure.mutationRevealed = false; structure.costUnlocked = false; });  function fibonacciRequirement(level) { let a = 1, b = 2; for (let i = 0; i < level; i++) [a, b] = [b, a + b]; return a * 10; }  // Cálculo de costo acumulado y cantidad máxima comprable function getBulkCost(upgrade, quantity) { if (quantity <= 0) return 0; const r = upgrade.growth; if (Math.abs(r - 1) < 1e-9) return upgrade.cost * quantity; return upgrade.cost * (Math.pow(r, quantity) - 1) / (r - 1); }  function getMaxAffordablePurchase(upgrade, availableMates) { if (availableMates < upgrade.cost) { return { quantity: 0, totalCost: upgrade.cost }; } const r = upgrade.growth; let qty = Math.floor(Math.log((availableMates * (r - 1)) / upgrade.cost + 1) / Math.log(r)); if (qty < 1) qty = 1; while (getBulkCost(upgrade, qty + 1) <= availableMates) { qty += 1; } while (qty > 1 && getBulkCost(upgrade, qty) > availableMates) { qty -= 1; } return { quantity: qty, totalCost: getBulkCost(upgrade, qty) }; }  function getPurchasePlan(upgrade) { if (buyMode === '10') { const totalCost = getBulkCost(upgrade, 10); return { quantity: 10, totalCost, canAfford: count >= totalCost }; } if (buyMode === 'max') { const maxPlan = getMaxAffordablePurchase(upgrade, count); if (maxPlan.quantity >= 1) { return { quantity: maxPlan.quantity, totalCost: maxPlan.totalCost, canAfford: true }; } return { quantity: 1, totalCost: upgrade.cost, canAfford: false }; } return { quantity: 1, totalCost: upgrade.cost, canAfford: count >= upgrade.cost }; }  // Estado de mejora temporal activa sobre estructura let activeUnionBuff = null; let fairyCooldownUntil = 0; const FAIRY_COOLDOWN_MS = 30000;  // Estado del prestigio / blends const MATE_BLENDS = [ { name: 'Chamigo', multiplier: 1 }, { name: 'Suave de Campo', multiplier: 2.5 }, { name: 'Barbacuá Ahumado', multiplier: 6 }, { name: 'Canchada del Monte', multiplier: 15 }, { name: 'Molienda Artesanal', multiplier: 35 }, { name: 'Estacionada 24 Meses', multiplier: 80 }, { name: 'Palo Alto de Estancia', multiplier: 180 }, { name: 'Yuyos Serranos', multiplier: 400 }, { name: 'Reserva del Cacique', multiplier: 900 }, { name: 'Mate Cósmico', multiplier: 2000 } ];  let currentBlendIndex = 0; let hasPrestigedBefore = false; let blendBubbleOpen = false; let divineFairyHideTimeout = null; const DIVINE_FAIRY_DURATION_MS = 16000; const DIVINE_FAIRY_INTERVAL_MS = 45000;  // Estado de mejora temporal (elección) const FIRST_TACTICAL_MIN_MS = 5 * 60 * 1000; const FIRST_TACTICAL_JITTER_MS = 60 * 1000; const SUBSEQUENT_TACTICAL_MIN_MS = 1 * 60 * 1000; const SUBSEQUENT_TACTICAL_MAX_MS = 3 * 60 * 1000; const TACTICAL_OFFER_LIFETIME_MS = 5 * 1000; const STRUCTURE_BOOST_DURATION_MS = 30 * 1000; const GLOBAL_BOOST_DURATION_MS = 10 * 1000; const GLOBAL_BOOST_FACTOR = 3;  let hasShownFirstTacticalOffer = false; let tacticalOfferAvailable = false; let tacticalOfferExpiresAt = 0; let tacticalOfferTimeout = null; let activeGlobalBuff = null;  // Referencias al DOM const mateBtn = document.getElementById('mate-btn'); const scoreEl = document.getElementById('score'); const historicTotalEl = document.getElementById('historic-total'); const mpsBadge = document.getElementById('mps-badge'); const bottomDock = document.getElementById('bottom-dock'); const factoryTab = document.getElementById('factory-tab'); const upgradesDrawer = document.getElementById('upgrades-drawer'); const upgradesBackdrop = document.getElementById('upgrades-backdrop'); const closeDrawerBtn = document.getElementById('close-drawer-btn'); const buyModeButtons = document.querySelectorAll('.buy-mode-btn'); const rightTab = document.getElementById('right-tab'); const rightDrawer = document.getElementById('right-drawer'); const closeRightDrawerBtn = document.getElementById('close-right-drawer-btn'); const mutationsTab = document.getElementById('mutations-tab'); const mutationsDrawer = document.getElementById('mutations-drawer'); const closeMutationsBtn = document.getElementById('close-mutations-btn'); const mutationsList = document.getElementById('mutations-list'); const unionBuffBanner = document.getElementById('union-buff-banner'); const unionBuffText = document.getElementById('union-buff-text'); const unionBuffSeconds = document.getElementById('union-buff-seconds'); const unionBuffBar = document.getElementById('union-buff-bar');  const blendTopWrapper = document.getElementById('blend-top-wrapper'); const blendPillBtn = document.getElementById('blend-pill-btn'); const currentBlendLabel = document.getElementById('current-blend-label'); const blendInfoBubble = document.getElementById('blend-info-bubble'); const divineMateFairyBtn = document.getElementById('divine-mate-fairy'); const prestigeModal = document.getElementById('prestige-modal'); const prestigeSummary = document.getElementById('prestige-summary'); const closePrestigeModalBtn = document.getElementById('close-prestige-modal-btn'); const cancelPrestigeBtn = document.getElementById('cancel-prestige-btn'); const confirmPrestigeBtn = document.getElementById('confirm-prestige-btn');  const tacticalOfferCountdownBubble = document.getElementById('tactical-offer-countdown-bubble'); const tacticalOfferTab = document.getElementById('tactical-offer-tab'); const tacticalChoiceModal = document.getElementById('tactical-choice-modal'); const closeTacticalModalBtn = document.getElementById('close-tactical-modal-btn'); const chooseStructureBoostBtn = document.getElementById('choose-structure-boost-btn'); const structureBoostPreview = document.getElementById('structure-boost-preview'); const chooseGlobalBoostBtn = document.getElementById('choose-global-boost-btn');  function isDivineFairyBusy() { const divineVisible = divineMateFairyBtn && divineMateFairyBtn.classList.contains('visible'); const modalOpen = prestigeModal && prestigeModal.classList.contains('open'); const inCooldown = performance.now() < fairyCooldownUntil; return divineVisible \vert{}\vert{} modalOpen \vert{}\vert{} inCooldown; }  const palermitanoBtn = document.getElementById('upgrade-palermitano'); const palermitanoCountEl = document.getElementById('palermitano-count'); const palermitanoShareEl = document.getElementById('palermitano-share'); const palermitanoCostEl = document.getElementById('palermitano-cost'); const palermitanoQtyTagEl = document.getElementById('palermitano-qty-tag'); const palermitanoRateEl = document.getElementById('palermitano-rate');  const gauchoBtn = document.getElementById('upgrade-gaucho'); const gauchoCountEl = document.getElementById('gaucho-count'); const gauchoShareEl = document.getElementById('gaucho-share'); const gauchoCostEl = document.getElementById('gaucho-cost'); const gauchoQtyTagEl = document.getElementById('gaucho-qty-tag'); const gauchoNameEl = document.getElementById('gaucho-name'); const gauchoRateEl = document.getElementById('gaucho-rate');  const extraStructureElements = extraStructures.map(structure => ({ structure, button: document.getElementById(`upgrade-structure-${structure.number}`),
-            count: document.getElementById(`structure-${structure.number}-count`), share: document.getElementById(`structure-${structure.number}-share`),
-            cost: document.getElementById(`structure-${structure.number}-cost`), qtyTag: document.getElementById(`structure-${structure.number}-qty-tag`),
-            rate: document.getElementById(`structure-${structure.number}-rate`), name: document.getElementById(`structure-${structure.number}-name`)
+                displayName: structureNames[number] || `Estructura ${number}`,
+                initialCost,
+                cost: initialCost,
+                rate,
+                growth: 1.12,
+                nameUnlocked: false
+            });
+
+            previousInitialCost = initialCost;
+            previousRate = rate;
+        }
+
+        const allStructures = [palermitano, gaucho, ...extraStructures];
+        allStructures.forEach((structure, idx) => {
+            structure.index = idx;
+            structure.mutationLevel = 0;
+            structure.baseRate = structure.rate;
+            structure.unionMultiplier = 1;
+            structure.mutationRevealed = false;
+            structure.costUnlocked = false;
+        });
+
+        function fibonacciRequirement(level) {
+            let a = 1, b = 2;
+            for (let i = 0; i < level; i++) [a, b] = [b, a + b];
+            return a * 10;
+        }
+
+        // Cálculo de costo acumulado y cantidad máxima comprable
+        function getBulkCost(upgrade, quantity) {
+            if (quantity <= 0) return 0;
+            const r = upgrade.growth;
+            if (Math.abs(r - 1) < 1e-9) return upgrade.cost * quantity;
+            return upgrade.cost * (Math.pow(r, quantity) - 1) / (r - 1);
+        }
+
+        function getMaxAffordablePurchase(upgrade, availableMates) {
+            if (availableMates < upgrade.cost) {
+                return { quantity: 0, totalCost: upgrade.cost };
+            }
+            const r = upgrade.growth;
+            let qty = Math.floor(Math.log((availableMates * (r - 1)) / upgrade.cost + 1) / Math.log(r));
+            if (qty < 1) qty = 1;
+            while (getBulkCost(upgrade, qty + 1) <= availableMates) {
+                qty += 1;
+            }
+            while (qty > 1 && getBulkCost(upgrade, qty) > availableMates) {
+                qty -= 1;
+            }
+            return { quantity: qty, totalCost: getBulkCost(upgrade, qty) };
+        }
+
+        function getPurchasePlan(upgrade) {
+            if (buyMode === '10') {
+                const totalCost = getBulkCost(upgrade, 10);
+                return {
+                    quantity: 10,
+                    totalCost,
+                    canAfford: count >= totalCost
+                };
+            }
+            if (buyMode === 'max') {
+                const maxPlan = getMaxAffordablePurchase(upgrade, count);
+                if (maxPlan.quantity >= 1) {
+                    return {
+                        quantity: maxPlan.quantity,
+                        totalCost: maxPlan.totalCost,
+                        canAfford: true
+                    };
+                }
+                return {
+                    quantity: 1,
+                    totalCost: upgrade.cost,
+                    canAfford: false
+                };
+            }
+            return {
+                quantity: 1,
+                totalCost: upgrade.cost,
+                canAfford: count >= upgrade.cost
+            };
+        }
+
+        // Estado de mejora temporal activa sobre estructura
+        let activeUnionBuff = null;
+        let fairyCooldownUntil = 0;
+        const FAIRY_COOLDOWN_MS = 30000;
+
+        // Estado del prestigio / blends
+        const MATE_BLENDS = [
+            { name: 'Chamigo', multiplier: 1 },
+            { name: 'Suave de Campo', multiplier: 2.5 },
+            { name: 'Barbacuá Ahumado', multiplier: 6 },
+            { name: 'Canchada del Monte', multiplier: 15 },
+            { name: 'Molienda Artesanal', multiplier: 35 },
+            { name: 'Estacionada 24 Meses', multiplier: 80 },
+            { name: 'Palo Alto de Estancia', multiplier: 180 },
+            { name: 'Yuyos Serranos', multiplier: 400 },
+            { name: 'Reserva del Cacique', multiplier: 900 },
+            { name: 'Mate Cósmico', multiplier: 2000 }
+        ];
+
+        let currentBlendIndex = 0;
+        let hasPrestigedBefore = false;
+        let blendBubbleOpen = false;
+        let divineFairyHideTimeout = null;
+        const DIVINE_FAIRY_DURATION_MS = 16000;
+        const DIVINE_FAIRY_INTERVAL_MS = 45000;
+
+        // Estado de mejora temporal (elección)
+        const FIRST_TACTICAL_MIN_MS = 5 * 60 * 1000;
+        const FIRST_TACTICAL_JITTER_MS = 60 * 1000;
+        const SUBSEQUENT_TACTICAL_MIN_MS = 1 * 60 * 1000;
+        const SUBSEQUENT_TACTICAL_MAX_MS = 3 * 60 * 1000;
+        const TACTICAL_OFFER_LIFETIME_MS = 5 * 1000;
+        const STRUCTURE_BOOST_DURATION_MS = 30 * 1000;
+        const GLOBAL_BOOST_DURATION_MS = 10 * 1000;
+        const GLOBAL_BOOST_FACTOR = 3;
+
+        let hasShownFirstTacticalOffer = false;
+        let tacticalOfferAvailable = false;
+        let tacticalOfferExpiresAt = 0;
+        let tacticalOfferTimeout = null;
+        let activeGlobalBuff = null;
+
+        // Referencias al DOM
+        const mateBtn = document.getElementById('mate-btn');
+        const scoreEl = document.getElementById('score');
+        const historicTotalEl = document.getElementById('historic-total');
+        const mpsBadge = document.getElementById('mps-badge');
+        const bottomDock = document.getElementById('bottom-dock');
+        const factoryTab = document.getElementById('factory-tab');
+        const upgradesDrawer = document.getElementById('upgrades-drawer');
+        const upgradesBackdrop = document.getElementById('upgrades-backdrop');
+        const closeDrawerBtn = document.getElementById('close-drawer-btn');
+        const buyModeButtons = document.querySelectorAll('.buy-mode-btn');
+        const rightTab = document.getElementById('right-tab');
+        const rightDrawer = document.getElementById('right-drawer');
+        const closeRightDrawerBtn = document.getElementById('close-right-drawer-btn');
+        const mutationsTab = document.getElementById('mutations-tab');
+        const mutationsDrawer = document.getElementById('mutations-drawer');
+        const closeMutationsBtn = document.getElementById('close-mutations-btn');
+        const mutationsList = document.getElementById('mutations-list');
+        const unionBuffBanner = document.getElementById('union-buff-banner');
+        const unionBuffText = document.getElementById('union-buff-text');
+        const unionBuffSeconds = document.getElementById('union-buff-seconds');
+        const unionBuffBar = document.getElementById('union-buff-bar');
+
+        const blendTopWrapper = document.getElementById('blend-top-wrapper');
+        const blendPillBtn = document.getElementById('blend-pill-btn');
+        const currentBlendLabel = document.getElementById('current-blend-label');
+        const blendInfoBubble = document.getElementById('blend-info-bubble');
+        const divineMateFairyBtn = document.getElementById('divine-mate-fairy');
+        const prestigeModal = document.getElementById('prestige-modal');
+        const prestigeSummary = document.getElementById('prestige-summary');
+        const closePrestigeModalBtn = document.getElementById('close-prestige-modal-btn');
+        const cancelPrestigeBtn = document.getElementById('cancel-prestige-btn');
+        const confirmPrestigeBtn = document.getElementById('confirm-prestige-btn');
+
+        const tacticalOfferCountdownBubble = document.getElementById('tactical-offer-countdown-bubble');
+        const tacticalOfferTab = document.getElementById('tactical-offer-tab');
+        const tacticalChoiceModal = document.getElementById('tactical-choice-modal');
+        const closeTacticalModalBtn = document.getElementById('close-tactical-modal-btn');
+        const chooseStructureBoostBtn = document.getElementById('choose-structure-boost-btn');
+        const structureBoostPreview = document.getElementById('structure-boost-preview');
+        const chooseGlobalBoostBtn = document.getElementById('choose-global-boost-btn');
+
+        function isDivineFairyBusy() {
+            const divineVisible = divineMateFairyBtn && divineMateFairyBtn.classList.contains('visible');
+            const modalOpen = prestigeModal && prestigeModal.classList.contains('open');
+            const inCooldown = performance.now() < fairyCooldownUntil;
+            return divineVisible || modalOpen || inCooldown;
+        }
+
+        const palermitanoBtn = document.getElementById('upgrade-palermitano');
+        const palermitanoCountEl = document.getElementById('palermitano-count');
+        const palermitanoCostEl = document.getElementById('palermitano-cost');
+        const palermitanoQtyTagEl = document.getElementById('palermitano-qty-tag');
+        const palermitanoRateEl = document.getElementById('palermitano-rate');
+
+        const gauchoBtn = document.getElementById('upgrade-gaucho');
+        const gauchoCountEl = document.getElementById('gaucho-count');
+        const gauchoCostEl = document.getElementById('gaucho-cost');
+        const gauchoQtyTagEl = document.getElementById('gaucho-qty-tag');
+        const gauchoNameEl = document.getElementById('gaucho-name');
+        const gauchoRateEl = document.getElementById('gaucho-rate');
+
+        const extraStructureElements = extraStructures.map(structure => ({
+            structure,
+            button: document.getElementById(`upgrade-structure-${structure.number}`),
+            count: document.getElementById(`structure-${structure.number}-count`),
+            cost: document.getElementById(`structure-${structure.number}-cost`),
+            qtyTag: document.getElementById(`structure-${structure.number}-qty-tag`),
+            rate: document.getElementById(`structure-${structure.number}-rate`),
+            name: document.getElementById(`structure-${structure.number}-name`)
         }));
 
         buyModeButtons.forEach((btn) => {
@@ -1441,13 +1611,143 @@
             const title = row.querySelector('.font-bold');
             const detail = row.querySelector('.mutation-detail');
             const button = row.querySelector('.mutation-buy');
-            title.textContent = `${structure.displayName \vert{}\vert{} `Estructura ${structure.number}`} + mejora`; button.addEventListener('click', () => { const requirement = fibonacciRequirement(structure.mutationLevel); if (structure.owned < requirement) return; structure.owned -= requirement; structure.cost = structure.initialCost * Math.pow(structure.growth, structure.owned); structure.rate *= 2; structure.mutationLevel += 1; SoundEngine.playBuy(); updateUI(); }); mutationsList.appendChild(row); mutationButtons.push({ structure, row, title, detail, button }); });  const STRUCTURE_QUOTES = { 0: [ 'Hay una nueva cervecería por acá. Si, otra más.', '¿Ya probaste las empanadas brillantes?', 'Un flat white y un mate de especialidad, porfa.' ], 1: [ 'Amargo y retruco, carajo!', 'El agua no se hierve, se corta antes de que chille.', 'Sin azúcar, que la yerba no es postre.', 'A campo abierto el mate entra distinto.' ], 2: [ 'Cuatro mil millones de litros de mate y recién arranco el apunte.', 'Me quedé hasta las 10 de la mañana estudiando y el parcial es en 20 minutos.', '¿Joda? No papá, mañana tengo clases.', 'Se me enfrió el mate de nuevo lpmqlrp.' ], 3: [ 'Por cada molécula de mateína sale una línea de código.', 'Estuve 3 horas buscando el error. No, sigo buscandolo.', 'Mate, café, energizante, lo que sea, sigue trayendolo.', 'Me compré una PC de 8.999USD. Ahora puedo abrir Atom.' ], 4: [ '*Le da un sorbo largo* vas a tener que ir acá a la vuelta, pero ya cerró.', '¿No vamo\' a pode\' come\' ma\' micochito?.', 'Sin la fotocopia del DNI no puedo hacer nada.', 'Vas a tener que volver otro día, mañana no, que hay paro.' ], 5: [ 'Está un poco... Tramboliko.', 'Voy por el cuarto termo y apenas me levanté hace 10 minutos.', '¡Qué piru chalái ya estás, mi hija!.', 'Macanada nomás luego decís.' ], 6: [ 'De acá nació la hoja sagrada que hoy mueve todo.', 'La selva y el mate van de la mano desde siempre.', 'Respeto a la yerba que alimenta el alma.', 'Cada sorbo guarda la memoria del monte.' ], 7: [ '(Traducido) El otro día nos llevamos una vaca. El hdp de ɌꗞᗹꗛɌꞆꗞ se mandó un asado de la reput...', 'El unico rayo que ilumina es el de mi atractor.', 'Le pusimos mate al motor. Llegamos a Andromeda en media hora.', 'Llevamos yerba a nuestra galaxia, ahora tomamos todo el día.' ], 8: [ 'Un planeta entero cubierto de yerba mate, un paraíso.', 'Los océanos acá son de agua caliente para cebar.', 'En cada cráter brota una planta de yerba.', 'Toda vida en el planeta toma mate.' ], 9: [ 'Lo admito, el primer mate estaba buenísimo.', '¿Eva? Y... Media boluda.', '¿Cómo hacen para tomar mate en algo que se llama PORONGO? ahre.', 'Les di el mate para energizar, no para caretear.' ] };  const rowMarqueeLoops = new Map();  function buildShuffledQuoteQueue(structureIndex, lastQuote = null) { const baseQuotes = STRUCTURE_QUOTES[structureIndex] \vert{}\vert{} ['Tomando unos mates.']; const queue = [...baseQuotes];  for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [queue[i], queue[j]] = [queue[j], queue[i]]; }  if (queue.length > 1 && lastQuote !== null && queue[0] === lastQuote) { const swapIdx = 1 + Math.floor(Math.random() * (queue.length - 1)); [queue[0], queue[swapIdx]] = [queue[swapIdx], queue[0]]; }  return queue; }  function pickNextQuoteFromQueue(state, structureIndex) { if (!Array.isArray(state.queue) \vert{}\vert{} state.queue.length === 0) { state.queue = buildShuffledQuoteQueue(structureIndex, state.lastQuote); } const nextQuote = state.queue.shift(); state.lastQuote = nextQuote; return nextQuote; }  function stopMarqueeLoop(structureIndex) { const state = rowMarqueeLoops.get(structureIndex); if (state && state.timeoutId) { clearTimeout(state.timeoutId); } rowMarqueeLoops.delete(structureIndex);  const track = document.getElementById(`people-row-track-${structureIndex}`);
+            title.textContent = `${structure.displayName || `Estructura ${structure.number}`} + mejora`;
+            button.addEventListener('click', () => {
+                const requirement = fibonacciRequirement(structure.mutationLevel);
+                if (structure.owned < requirement) return;
+                structure.owned -= requirement;
+                structure.cost = structure.initialCost * Math.pow(structure.growth, structure.owned);
+                structure.rate *= 2;
+                structure.mutationLevel += 1;
+                SoundEngine.playBuy();
+                updateUI();
+            });
+            mutationsList.appendChild(row);
+            mutationButtons.push({ structure, row, title, detail, button });
+        });
+
+        const STRUCTURE_QUOTES = {
+            0: [
+                'Hay una nueva cervecería por acá. Si, otra más.',
+                '¿Ya probaste las empanadas brillantes?',
+                'Un flat white y un mate de especialidad, porfa.'
+            ],
+            1: [
+                'Amargo y retruco, carajo!',
+                'El agua no se hierve, se corta antes de que chille.',
+                'Sin azúcar, que la yerba no es postre.',
+                'A campo abierto el mate entra distinto.'
+            ],
+            2: [
+                'Cuatro mil millones de litros de mate y recién arranco el apunte.',
+                'Me quedé hasta las 10 de la mañana estudiando y el parcial es en 20 minutos.',
+                '¿Joda? No papá, mañana tengo clases.',
+                'Se me enfrió el mate de nuevo lpmqlrp.'
+            ],
+            3: [
+                'Por cada molécula de mateína sale una línea de código.',
+                'Estuve 3 horas buscando el error. No, sigo buscandolo.',
+                'Mate, café, energizante, lo que sea, sigue trayendolo.',
+                'Me compré una PC de 8.999USD. Ahora puedo abrir Atom.'
+            ],
+            4: [
+                '*Le da un sorbo largo* vas a tener que ir acá a la vuelta, pero ya cerró.',
+                '¿No vamo\' a pode\' come\' ma\' micochito?.',
+                'Sin la fotocopia del DNI no puedo hacer nada.',
+                'Vas a tener que volver otro día, mañana no, que hay paro.'
+            ],
+            5: [
+                'Está un poco... Tramboliko.',
+                'Voy por el cuarto termo y apenas me levanté hace 10 minutos.',
+                '¡Qué piru chalái ya estás, mi hija!.',
+                'Macanada nomás luego decís.'
+            ],
+            6: [
+                'De acá nació la hoja sagrada que hoy mueve todo.',
+                'La selva y el mate van de la mano desde siempre.',
+                'Respeto a la yerba que alimenta el alma.',
+                'Cada sorbo guarda la memoria del monte.'
+            ],
+            7: [
+                '(Traducido) El otro día nos llevamos una vaca. El hdp de ɌꗞᗹꗛɌꞆꗞ se mandó un asado de la reput...',
+                'El unico rayo que ilumina es el de mi atractor.',
+                'Le pusimos mate al motor. Llegamos a Andromeda en media hora.',
+                'Llevamos yerba a nuestra galaxia, ahora tomamos todo el día.'
+            ],
+            8: [
+                'Un planeta entero cubierto de yerba mate, un paraíso.',
+                'Los océanos acá son de agua caliente para cebar.',
+                'En cada cráter brota una planta de yerba.',
+                'Toda vida en el planeta toma mate.'
+            ],
+            9: [
+                'Lo admito, el primer mate estaba buenísimo.',
+                '¿Eva? Y... Media boluda.',
+                '¿Cómo hacen para tomar mate en algo que se llama PORONGO? ahre.',
+                'Les di el mate para energizar, no para caretear.'
+            ]
+        };
+
+        const rowMarqueeLoops = new Map();
+
+        function buildShuffledQuoteQueue(structureIndex, lastQuote = null) {
+            const baseQuotes = STRUCTURE_QUOTES[structureIndex] || ['Tomando unos mates.'];
+            const queue = [...baseQuotes];
+
+            for (let i = queue.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [queue[i], queue[j]] = [queue[j], queue[i]];
+            }
+
+            if (queue.length > 1 && lastQuote !== null && queue[0] === lastQuote) {
+                const swapIdx = 1 + Math.floor(Math.random() * (queue.length - 1));
+                [queue[0], queue[swapIdx]] = [queue[swapIdx], queue[0]];
+            }
+
+            return queue;
+        }
+
+        function pickNextQuoteFromQueue(state, structureIndex) {
+            if (!Array.isArray(state.queue) || state.queue.length === 0) {
+                state.queue = buildShuffledQuoteQueue(structureIndex, state.lastQuote);
+            }
+            const nextQuote = state.queue.shift();
+            state.lastQuote = nextQuote;
+            return nextQuote;
+        }
+
+        function stopMarqueeLoop(structureIndex) {
+            const state = rowMarqueeLoops.get(structureIndex);
+            if (state && state.timeoutId) {
+                clearTimeout(state.timeoutId);
+            }
+            rowMarqueeLoops.delete(structureIndex);
+
+            const track = document.getElementById(`people-row-track-${structureIndex}`);
             if (track) track.innerHTML = '';
         }
 
         function scheduleNextQuoteInTrack(structureIndex) {
             const state = rowMarqueeLoops.get(structureIndex);
-            const track = document.getElementById(`people-row-track-${structureIndex}`); const structure = allStructures[structureIndex]; if (!state \vert{}\vert{} !track \vert{}\vert{} !structure \vert{}\vert{} structure.owned <= 0) return;  const quoteText = pickNextQuoteFromQueue(state, structureIndex);  const el = document.createElement('span'); el.className = 'people-marquee-quote'; el.textContent = quoteText;  const pxPerSecond = 42; track.appendChild(el);  const trackWidth = Math.max(track.clientWidth \vert{}\vert{} 280, 220); const textWidth = Math.max(el.getBoundingClientRect().width \vert{}\vert{} 180, 80); const totalTravelPx = trackWidth + textWidth + 90; const durationMs = Math.round((totalTravelPx / pxPerSecond) * 1000);  el.style.animationDuration = `${durationMs}ms`;
+            const track = document.getElementById(`people-row-track-${structureIndex}`);
+            const structure = allStructures[structureIndex];
+            if (!state || !track || !structure || structure.owned <= 0) return;
+
+            const quoteText = pickNextQuoteFromQueue(state, structureIndex);
+
+            const el = document.createElement('span');
+            el.className = 'people-marquee-quote';
+            el.textContent = quoteText;
+
+            const pxPerSecond = 42;
+            track.appendChild(el);
+
+            const trackWidth = Math.max(track.clientWidth || 280, 220);
+            const textWidth = Math.max(el.getBoundingClientRect().width || 180, 80);
+            const totalTravelPx = trackWidth + textWidth + 90;
+            const durationMs = Math.round((totalTravelPx / pxPerSecond) * 1000);
+
+            el.style.animationDuration = `${durationMs}ms`;
             el.addEventListener('animationend', () => {
                 el.remove();
             });
@@ -1480,12 +1780,59 @@
 
         function updatePeopleRows() {
             allStructures.forEach((structure, idx) => {
-                const rowEl = document.querySelector(`.people-row[data-structure-index="${idx}"]`); const titleEl = document.getElementById(`people-row-title-${idx}`);
+                const rowEl = document.querySelector(`.people-row[data-structure-index="${idx}"]`);
+                const titleEl = document.getElementById(`people-row-title-${idx}`);
                 const isOwned = structure.owned > 0;
 
                 if (titleEl) {
-                    titleEl.textContent = structure.displayName || `Estructura ${structure.number}`; }  if (rowEl) { rowEl.classList.toggle('active-structure', isOwned); }  ensureMarqueeLoop(idx, isOwned); }); }  function formatNumber(value) { if (!Number.isFinite(value)) return String(value); const sign = value < 0 ? '-' : ''; const absolute = Math.abs(value); if (absolute < 1000) { return sign + (Number.isInteger(absolute) ? absolute.toString() : Number(absolute.toFixed(1)).toString()); }  const suffixes = [ 'mil', 'millones', 'mil millones', 'billones', 'mil billones', 'trillones', 'mil trillones', 'cuatrillones', 'mil cuatrillones', 'quintillones', 'mil quintillones', 'sextillones', 'mil sextillones', 'septillones', 'mil septillones', 'octillones', 'mil octillones', 'nonillones', 'mil nonillones', 'decillones' ]; let tier = Math.floor(Math.log10(absolute) / 3); let scaled = absolute / Math.pow(1000, tier); let rounded = Number(scaled.toFixed(1));  if (rounded >= 1000) { tier += 1; scaled = absolute / Math.pow(1000, tier); rounded = Number(scaled.toFixed(1)); }  const suffix = suffixes[tier - 1] \vert{}\vert{} `10^${tier * 3}`;
-            return `${sign}${rounded} ${suffix}`; }  function formatCost(value) { return formatNumber(value); }  function getEffectiveStructureRate(structure) { return structure.rate * (structure.unionMultiplier \vert{}\vert{} 1); }  function getStructureTotalProduction(structure) { return structure.owned * getEffectiveStructureRate(structure); }  function getTotalBaseStructuresProduction() { return allStructures.reduce( (total, structure) => total + getStructureTotalProduction(structure), 0 ); }  function formatProductionShare(structure, totalBaseProduction) { const structProd = getStructureTotalProduction(structure); if (structProd <= 0 \vert{}\vert{} totalBaseProduction <= 0) return '0\%'; const pct = (structProd / totalBaseProduction) * 100; if (pct > 0 && pct < 0.1) return '<0.1\%'; const rounded = Math.round(pct * 10) / 10; return `${Number.isInteger(rounded) ? rounded.toFixed(0) : rounded.toFixed(1)}%`;
+                    titleEl.textContent = structure.displayName || `Estructura ${structure.number}`;
+                }
+
+                if (rowEl) {
+                    rowEl.classList.toggle('active-structure', isOwned);
+                }
+
+                ensureMarqueeLoop(idx, isOwned);
+            });
+        }
+
+        function formatNumber(value) {
+            if (!Number.isFinite(value)) return String(value);
+            const sign = value < 0 ? '-' : '';
+            const absolute = Math.abs(value);
+            if (absolute < 1000) {
+                return sign + (Number.isInteger(absolute)
+                    ? absolute.toString()
+                    : Number(absolute.toFixed(1)).toString());
+            }
+
+            const suffixes = [
+                'mil', 'millones', 'mil millones', 'billones', 'mil billones',
+                'trillones', 'mil trillones', 'cuatrillones', 'mil cuatrillones',
+                'quintillones', 'mil quintillones', 'sextillones', 'mil sextillones',
+                'septillones', 'mil septillones', 'octillones', 'mil octillones',
+                'nonillones', 'mil nonillones', 'decillones'
+            ];
+            let tier = Math.floor(Math.log10(absolute) / 3);
+            let scaled = absolute / Math.pow(1000, tier);
+            let rounded = Number(scaled.toFixed(1));
+
+            if (rounded >= 1000) {
+                tier += 1;
+                scaled = absolute / Math.pow(1000, tier);
+                rounded = Number(scaled.toFixed(1));
+            }
+
+            const suffix = suffixes[tier - 1] || `10^${tier * 3}`;
+            return `${sign}${rounded} ${suffix}`;
+        }
+
+        function formatCost(value) {
+            return formatNumber(value);
+        }
+
+        function getEffectiveStructureRate(structure) {
+            return structure.rate * (structure.unionMultiplier || 1);
         }
 
         function getCurrentBlend() {
@@ -1509,13 +1856,38 @@
         }
 
         function getMatesPerSecond() {
-            const baseMps = getTotalBaseStructuresProduction();
+            const baseMps = allStructures.reduce(
+                (total, structure) => total + (structure.owned * getEffectiveStructureRate(structure)),
+                0
+            );
             const globalFactor = activeGlobalBuff ? activeGlobalBuff.factor : 1;
             return baseMps * getBlendMultiplier() * globalFactor;
         }
 
-        function syncUpgradeButton(upgrade, btnEl, countEl, shareEl, costEl, qtyTagEl = null, nameEl = null, totalBaseProduction = 0) {
-            countEl.textContent = `x${formatNumber(upgrade.owned)}`; if (shareEl) { shareEl.textContent = formatProductionShare(upgrade, totalBaseProduction); }  const plan = getPurchasePlan(upgrade);  // El costo se revela cuando el total histórico alcanza la mitad del costo inicial if (historicalTotal >= upgrade.initialCost / 2) { upgrade.costUnlocked = true; }  if (count >= upgrade.cost && nameEl) { upgrade.nameUnlocked = true; }  const showCost = upgrade.costUnlocked \vert{}\vert{} upgrade.everOwned \vert{}\vert{} count >= upgrade.cost; if (showCost) { costEl.textContent = formatCost(plan.totalCost); } else { costEl.textContent = ''; }  if (qtyTagEl) { if (showCost && plan.quantity > 1) { qtyTagEl.textContent = `+${formatNumber(plan.quantity)}`;
+        function syncUpgradeButton(upgrade, btnEl, countEl, costEl, qtyTagEl = null, nameEl = null) {
+            countEl.textContent = `x${formatNumber(upgrade.owned)}`;
+
+            const plan = getPurchasePlan(upgrade);
+
+            // El costo se revela cuando el total histórico alcanza la mitad del costo inicial
+            if (historicalTotal >= upgrade.initialCost / 2) {
+                upgrade.costUnlocked = true;
+            }
+
+            if (count >= upgrade.cost && nameEl) {
+                upgrade.nameUnlocked = true;
+            }
+
+            const showCost = upgrade.costUnlocked || upgrade.everOwned || count >= upgrade.cost;
+            if (showCost) {
+                costEl.textContent = formatCost(plan.totalCost);
+            } else {
+                costEl.textContent = '';
+            }
+
+            if (qtyTagEl) {
+                if (showCost && plan.quantity > 1) {
+                    qtyTagEl.textContent = `+${formatNumber(plan.quantity)}`;
                     qtyTagEl.classList.remove('hidden');
                 } else {
                     qtyTagEl.classList.add('hidden');
@@ -1547,7 +1919,14 @@
 
             if (nameEl) {
                 nameEl.textContent = (upgrade.nameUnlocked || upgrade.everOwned)
-                    ? (upgrade.displayName || `Estructura ${upgrade.number}`) : '???'; } }  function updateBlendTopUI() { const blend = getCurrentBlend(); currentBlendLabel.textContent = `Blend: ${blend.name}`;
+                    ? (upgrade.displayName || `Estructura ${upgrade.number}`)
+                    : '???';
+            }
+        }
+
+        function updateBlendTopUI() {
+            const blend = getCurrentBlend();
+            currentBlendLabel.textContent = `Blend: ${blend.name}`;
 
             const anyDrawerOpen =
                 upgradesDrawer.classList.contains('open') ||
@@ -1578,20 +1957,34 @@
             scoreEl.textContent = formatNumber(Math.floor(count));
             historicTotalEl.textContent = `Total histórico: ${formatNumber(Math.floor(historicalTotal))}`;
 
-            const totalBaseProduction = getTotalBaseStructuresProduction();
             const mps = getMatesPerSecond();
             if (mps > 0) {
-                mpsBadge.textContent = `+${formatNumber(mps)} / seg`; mpsBadge.classList.add('visible'); } else { mpsBadge.classList.remove('visible'); }  palermitanoBtn.style.display = historicalTotal >= palermitano.initialCost / 2 ? 'flex' : 'none'; gauchoBtn.style.display = historicalTotal >= gaucho.initialCost / 2 ? 'flex' : 'none'; extraStructureElements.forEach(({ structure, button }) => { button.style.display = historicalTotal >= structure.initialCost / 2 ? 'flex' : 'none'; });  syncUpgradeButton(palermitano, palermitanoBtn, palermitanoCountEl, palermitanoShareEl, palermitanoCostEl, palermitanoQtyTagEl, null, totalBaseProduction); const palermitanoShown = palermitano.everOwned \vert{}\vert{} count >= palermitano.cost; palermitanoRateEl.textContent = palermitanoShown ? `+${formatNumber(getEffectiveStructureRate(palermitano))} mates/seg c/u`
+                mpsBadge.textContent = `+${formatNumber(mps)} / seg`;
+                mpsBadge.classList.add('visible');
+            } else {
+                mpsBadge.classList.remove('visible');
+            }
+
+            palermitanoBtn.style.display = historicalTotal >= palermitano.initialCost / 2 ? 'flex' : 'none';
+            gauchoBtn.style.display = historicalTotal >= gaucho.initialCost / 2 ? 'flex' : 'none';
+            extraStructureElements.forEach(({ structure, button }) => {
+                button.style.display = historicalTotal >= structure.initialCost / 2 ? 'flex' : 'none';
+            });
+
+            syncUpgradeButton(palermitano, palermitanoBtn, palermitanoCountEl, palermitanoCostEl, palermitanoQtyTagEl);
+            const palermitanoShown = palermitano.everOwned || count >= palermitano.cost;
+            palermitanoRateEl.textContent = palermitanoShown
+                ? `+${formatNumber(getEffectiveStructureRate(palermitano))} mates/seg c/u`
                 : '';
 
-            syncUpgradeButton(gaucho, gauchoBtn, gauchoCountEl, gauchoShareEl, gauchoCostEl, gauchoQtyTagEl, gauchoNameEl, totalBaseProduction);
+            syncUpgradeButton(gaucho, gauchoBtn, gauchoCountEl, gauchoCostEl, gauchoQtyTagEl, gauchoNameEl);
             const gauchoShown = gaucho.everOwned || count >= gaucho.cost;
             gauchoRateEl.textContent = gauchoShown
                 ? `+${formatNumber(getEffectiveStructureRate(gaucho))} mates/seg c/u`
                 : '';
 
-            extraStructureElements.forEach(({ structure, button, count: countEl, share: shareEl, cost: costEl, qtyTag, rate, name }) => {
-                syncUpgradeButton(structure, button, countEl, shareEl, costEl, qtyTag, name, totalBaseProduction);
+            extraStructureElements.forEach(({ structure, button, count: countEl, cost: costEl, qtyTag, rate, name }) => {
+                syncUpgradeButton(structure, button, countEl, costEl, qtyTag, name);
                 const shown = structure.everOwned || count >= structure.cost;
                 rate.textContent = shown
                     ? `+${formatNumber(getEffectiveStructureRate(structure))} mates/seg c/u`
@@ -1621,12 +2014,165 @@
                     return;
                 }
 
-                const structureName = structure.displayName || `Estructura ${structure.number}`; title.textContent = `${structureName} + mejora`;
+                const structureName = structure.displayName || `Estructura ${structure.number}`;
+                title.textContent = `${structureName} + mejora`;
                 detail.textContent = `Requiere ${formatNumber(requirement)} unidades · Producción x${formatNumber(structure.rate / structure.baseRate)}`;
-                button.textContent = `Mejorar (${formatNumber(requirement)})`; button.disabled = structure.owned < requirement; row.classList.toggle('affordable', structure.owned >= requirement); row.classList.toggle('locked', structure.owned < requirement); });  updatePeopleRows(); updateBlendTopUI(); }  function buyUpgrade(upgrade) { const plan = getPurchasePlan(upgrade); if (!plan.canAfford \vert{}\vert{} plan.quantity < 1) return;  const wasOwnedBefore = upgrade.owned > 0; count = Math.max(0, count - plan.totalCost); upgrade.owned += plan.quantity; upgrade.everOwned = true; upgrade.costUnlocked = true; upgrade.descriptionUnlocked = true; if (upgrade.number >= 2) { upgrade.nameUnlocked = true; } upgrade.cost = upgrade.cost * Math.pow(upgrade.growth, plan.quantity); SoundEngine.playBuy();  if (upgrade === palermitano && palermitano.owned >= 1) { rightTab.disabled = false; rightTab.classList.remove('locked-slot'); rightTab.setAttribute('aria-label', 'Abrir segundo panel'); }  if (upgrade.number === 10 && !wasOwnedBefore && upgrade.owned >= 1) { spawnDivineMateFairy(); }  updateUI(); }  palermitanoBtn.addEventListener('click', () => buyUpgrade(palermitano)); gauchoBtn.addEventListener('click', () => buyUpgrade(gaucho));  extraStructureElements.forEach(({ structure, button }) => { button.addEventListener('click', () => buyUpgrade(structure)); });  function checkUnlocks() { if (!factoryUnlocked && count >= 100) { factoryUnlocked = true; bottomDock.classList.add('unlocked'); SoundEngine.playUnlock(); } }  function syncDockVisibility() { const anySideDrawerOpen = upgradesDrawer.classList.contains('open') \vert{}\vert{} rightDrawer.classList.contains('open') \vert{}\vert{} mutationsDrawer.classList.contains('open'); bottomDock.classList.toggle('dock-hidden', anySideDrawerOpen); }  function openUpgradesMenu() { if (!factoryUnlocked) return; upgradesDrawer.classList.add('open'); upgradesBackdrop.classList.add('open'); upgradesDrawer.setAttribute('aria-hidden', 'false'); factoryTab.setAttribute('aria-expanded', 'true'); syncDockVisibility(); updateBlendTopUI(); }  function closeUpgradesMenu() { upgradesDrawer.classList.remove('open'); upgradesBackdrop.classList.remove('open'); upgradesDrawer.setAttribute('aria-hidden', 'true'); factoryTab.setAttribute('aria-expanded', 'false'); syncDockVisibility(); updateBlendTopUI(); }  function openRightMenu() { if (palermitano.owned < 1) return; rightDrawer.classList.add('open'); upgradesBackdrop.classList.add('open'); rightDrawer.setAttribute('aria-hidden', 'false'); rightTab.setAttribute('aria-expanded', 'true'); syncDockVisibility(); updateBlendTopUI(); }  function closeRightMenu() { rightDrawer.classList.remove('open'); upgradesBackdrop.classList.remove('open'); rightDrawer.setAttribute('aria-hidden', 'true'); rightTab.setAttribute('aria-expanded', 'false'); syncDockVisibility(); updateBlendTopUI(); }  function openMutationsMenu() { if (!mutationsUnlocked) return; mutationsDrawer.classList.add('open'); upgradesBackdrop.classList.add('open'); mutationsDrawer.setAttribute('aria-hidden', 'false'); mutationsTab.setAttribute('aria-expanded', 'true'); syncDockVisibility(); updateBlendTopUI(); }  function closeMutationsMenu() { mutationsDrawer.classList.remove('open'); upgradesBackdrop.classList.remove('open'); mutationsDrawer.setAttribute('aria-hidden', 'true'); mutationsTab.setAttribute('aria-expanded', 'false'); syncDockVisibility(); updateBlendTopUI(); }  factoryTab.addEventListener('click', openUpgradesMenu); mutationsTab.addEventListener('click', openMutationsMenu); closeMutationsBtn.addEventListener('click', closeMutationsMenu); closeDrawerBtn.addEventListener('click', closeUpgradesMenu); rightTab.addEventListener('click', openRightMenu); closeRightDrawerBtn.addEventListener('click', closeRightMenu); upgradesBackdrop.addEventListener('click', () => { closeUpgradesMenu(); closeRightMenu(); closeMutationsMenu(); });  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (upgradesDrawer.classList.contains('open')) closeUpgradesMenu(); if (rightDrawer.classList.contains('open')) closeRightMenu(); if (mutationsDrawer.classList.contains('open')) closeMutationsMenu(); } });  function clearActiveUnionBuff() { if (activeUnionBuff) { activeUnionBuff.structure.unionMultiplier = 1; activeUnionBuff = null; } unionBuffBanner.classList.remove('active'); updateUI(); }  function spawnFloatingPlus(x, y, amount = 1) { const plus = document.createElement('div'); plus.className = 'floating-plus'; plus.textContent = `+${formatNumber(amount)}`;
+                button.textContent = `Mejorar (${formatNumber(requirement)})`;
+                button.disabled = structure.owned < requirement;
+                row.classList.toggle('affordable', structure.owned >= requirement);
+                row.classList.toggle('locked', structure.owned < requirement);
+            });
+
+            updatePeopleRows();
+            updateBlendTopUI();
+        }
+
+        function buyUpgrade(upgrade) {
+            const plan = getPurchasePlan(upgrade);
+            if (!plan.canAfford || plan.quantity < 1) return;
+
+            const wasOwnedBefore = upgrade.owned > 0;
+            count = Math.max(0, count - plan.totalCost);
+            upgrade.owned += plan.quantity;
+            upgrade.everOwned = true;
+            upgrade.costUnlocked = true;
+            upgrade.descriptionUnlocked = true;
+            if (upgrade.number >= 2) {
+                upgrade.nameUnlocked = true;
+            }
+            upgrade.cost = upgrade.cost * Math.pow(upgrade.growth, plan.quantity);
+            SoundEngine.playBuy();
+
+            if (upgrade === palermitano && palermitano.owned >= 1) {
+                rightTab.disabled = false;
+                rightTab.classList.remove('locked-slot');
+                rightTab.setAttribute('aria-label', 'Abrir segundo panel');
+            }
+
+            if (upgrade.number === 10 && !wasOwnedBefore && upgrade.owned >= 1) {
+                spawnDivineMateFairy();
+            }
+
+            updateUI();
+        }
+
+        palermitanoBtn.addEventListener('click', () => buyUpgrade(palermitano));
+        gauchoBtn.addEventListener('click', () => buyUpgrade(gaucho));
+
+        extraStructureElements.forEach(({ structure, button }) => {
+            button.addEventListener('click', () => buyUpgrade(structure));
+        });
+
+        function checkUnlocks() {
+            if (!factoryUnlocked && count >= 100) {
+                factoryUnlocked = true;
+                bottomDock.classList.add('unlocked');
+                SoundEngine.playUnlock();
+            }
+        }
+
+        function syncDockVisibility() {
+            const anySideDrawerOpen =
+                upgradesDrawer.classList.contains('open') ||
+                rightDrawer.classList.contains('open') ||
+                mutationsDrawer.classList.contains('open');
+            bottomDock.classList.toggle('dock-hidden', anySideDrawerOpen);
+        }
+
+        function openUpgradesMenu() {
+            if (!factoryUnlocked) return;
+            upgradesDrawer.classList.add('open');
+            upgradesBackdrop.classList.add('open');
+            upgradesDrawer.setAttribute('aria-hidden', 'false');
+            factoryTab.setAttribute('aria-expanded', 'true');
+            syncDockVisibility();
+            updateBlendTopUI();
+        }
+
+        function closeUpgradesMenu() {
+            upgradesDrawer.classList.remove('open');
+            upgradesBackdrop.classList.remove('open');
+            upgradesDrawer.setAttribute('aria-hidden', 'true');
+            factoryTab.setAttribute('aria-expanded', 'false');
+            syncDockVisibility();
+            updateBlendTopUI();
+        }
+
+        function openRightMenu() {
+            if (palermitano.owned < 1) return;
+            rightDrawer.classList.add('open');
+            upgradesBackdrop.classList.add('open');
+            rightDrawer.setAttribute('aria-hidden', 'false');
+            rightTab.setAttribute('aria-expanded', 'true');
+            syncDockVisibility();
+            updateBlendTopUI();
+        }
+
+        function closeRightMenu() {
+            rightDrawer.classList.remove('open');
+            upgradesBackdrop.classList.remove('open');
+            rightDrawer.setAttribute('aria-hidden', 'true');
+            rightTab.setAttribute('aria-expanded', 'false');
+            syncDockVisibility();
+            updateBlendTopUI();
+        }
+
+        function openMutationsMenu() {
+            if (!mutationsUnlocked) return;
+            mutationsDrawer.classList.add('open');
+            upgradesBackdrop.classList.add('open');
+            mutationsDrawer.setAttribute('aria-hidden', 'false');
+            mutationsTab.setAttribute('aria-expanded', 'true');
+            syncDockVisibility();
+            updateBlendTopUI();
+        }
+
+        function closeMutationsMenu() {
+            mutationsDrawer.classList.remove('open');
+            upgradesBackdrop.classList.remove('open');
+            mutationsDrawer.setAttribute('aria-hidden', 'true');
+            mutationsTab.setAttribute('aria-expanded', 'false');
+            syncDockVisibility();
+            updateBlendTopUI();
+        }
+
+        factoryTab.addEventListener('click', openUpgradesMenu);
+        mutationsTab.addEventListener('click', openMutationsMenu);
+        closeMutationsBtn.addEventListener('click', closeMutationsMenu);
+        closeDrawerBtn.addEventListener('click', closeUpgradesMenu);
+        rightTab.addEventListener('click', openRightMenu);
+        closeRightDrawerBtn.addEventListener('click', closeRightMenu);
+        upgradesBackdrop.addEventListener('click', () => {
+            closeUpgradesMenu();
+            closeRightMenu();
+            closeMutationsMenu();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (upgradesDrawer.classList.contains('open')) closeUpgradesMenu();
+                if (rightDrawer.classList.contains('open')) closeRightMenu();
+                if (mutationsDrawer.classList.contains('open')) closeMutationsMenu();
+            }
+        });
+
+        function clearActiveUnionBuff() {
+            if (activeUnionBuff) {
+                activeUnionBuff.structure.unionMultiplier = 1;
+                activeUnionBuff = null;
+            }
+            unionBuffBanner.classList.remove('active');
+            updateUI();
+        }
+
+        function spawnFloatingPlus(x, y, amount = 1) {
+            const plus = document.createElement('div');
+            plus.className = 'floating-plus';
+            plus.textContent = `+${formatNumber(amount)}`;
 
             const randomOffsetX = (Math.random() - 0.5) * 44;
-            plus.style.left = `${x + randomOffsetX}px`; plus.style.top = `${y - 16}px`;
+            plus.style.left = `${x + randomOffsetX}px`;
+            plus.style.top = `${y - 16}px`;
 
             document.body.appendChild(plus);
             plus.addEventListener('animationend', () => plus.remove());
@@ -1635,7 +2181,8 @@
         function spawnRipple(x, y) {
             const ripple = document.createElement('div');
             ripple.className = 'ripple-ring';
-            ripple.style.left = `${x}px`; ripple.style.top = `${y}px`;
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
 
             document.body.appendChild(ripple);
             ripple.addEventListener('animationend', () => ripple.remove());
@@ -1734,7 +2281,8 @@
             const x = marginX + Math.random() * (maxX - marginX);
             const y = marginY + Math.random() * (maxY - marginY);
 
-            divineMateFairyBtn.style.left = `${x}px`; divineMateFairyBtn.style.top = `${y}px`;
+            divineMateFairyBtn.style.left = `${x}px`;
+            divineMateFairyBtn.style.top = `${y}px`;
             divineMateFairyBtn.classList.remove('visible');
             void divineMateFairyBtn.offsetWidth;
             divineMateFairyBtn.classList.add('visible');
@@ -1752,4 +2300,252 @@
             const next = getNextBlend();
             prestigeSummary.textContent =
                 `Has alcanzado a D I O S 🧿 con el blend "${current.name}" (x${formatNumber(current.multiplier)}). ` +
-                `Al reiniciar pasarás al blend "${next.name}" con multiplicador x${formatNumber
+                `Al reiniciar pasarás al blend "${next.name}" con multiplicador x${formatNumber(next.multiplier)} en tu producción.`;
+            prestigeModal.classList.add('open');
+            updateBlendTopUI();
+        }
+
+        function closePrestigeModal() {
+            prestigeModal.classList.remove('open');
+            updateBlendTopUI();
+        }
+
+        function executeBlendPrestige() {
+            if (!hasDivineStructure()) return;
+
+            currentBlendIndex += 1;
+            hasPrestigedBefore = true;
+            SoundEngine.playPrestige();
+
+            count = 0;
+            historicalTotal = 0;
+            factoryUnlocked = false;
+            mutationsUnlocked = false;
+            bottomDock.classList.remove('unlocked', 'dock-hidden');
+            mutationsTab.textContent = '?';
+            mutationsTab.disabled = true;
+            mutationsTab.classList.add('locked-slot');
+            mutationsTab.setAttribute('aria-label', 'Mejoras bloqueadas');
+            rightTab.disabled = true;
+            rightTab.classList.add('locked-slot');
+            rightTab.setAttribute('aria-label', 'Segundo panel bloqueado');
+
+            clearActiveUnionBuff();
+            activeGlobalBuff = null;
+            hideDivineMateFairy();
+
+            allStructures.forEach((structure) => {
+                structure.owned = 0;
+                structure.everOwned = false;
+                structure.costUnlocked = false;
+                structure.cost = structure.initialCost;
+                structure.rate = structure.baseRate;
+                structure.mutationLevel = 0;
+                structure.unionMultiplier = 1;
+                structure.mutationRevealed = false;
+                structure.descriptionUnlocked = false;
+                if (structure.number >= 2) {
+                    structure.nameUnlocked = false;
+                }
+            });
+
+            mutationButtons.forEach(({ row }) => {
+                row.style.display = 'none';
+                row.classList.remove('mutation-revealed', 'affordable');
+                row.classList.add('locked');
+            });
+
+            allStructures.forEach((_, idx) => {
+                ensureMarqueeLoop(idx, false);
+            });
+
+            closePrestigeModal();
+            updateUI();
+        }
+
+        divineMateFairyBtn.addEventListener('click', () => {
+            hideDivineMateFairy();
+            fairyCooldownUntil = performance.now() + FAIRY_COOLDOWN_MS;
+            openPrestigeModal();
+        });
+
+        closePrestigeModalBtn.addEventListener('click', closePrestigeModal);
+        cancelPrestigeBtn.addEventListener('click', closePrestigeModal);
+        confirmPrestigeBtn.addEventListener('click', executeBlendPrestige);
+
+        setInterval(() => {
+            if (hasDivineStructure() && !divineMateFairyBtn.classList.contains('visible')) {
+                spawnDivineMateFairy();
+            }
+        }, DIVINE_FAIRY_INTERVAL_MS);
+
+        function expireUnclickedTacticalOffer() {
+            tacticalOfferAvailable = false;
+            tacticalOfferExpiresAt = 0;
+            tacticalOfferTab.classList.remove('available');
+            if (tacticalOfferCountdownBubble) {
+                tacticalOfferCountdownBubble.classList.remove('visible');
+            }
+            scheduleNextTacticalOffer();
+        }
+
+        function scheduleNextTacticalOffer() {
+            if (tacticalOfferTimeout) {
+                clearTimeout(tacticalOfferTimeout);
+                tacticalOfferTimeout = null;
+            }
+
+            let delayMs;
+            if (!hasShownFirstTacticalOffer) {
+                delayMs = FIRST_TACTICAL_MIN_MS + Math.random() * FIRST_TACTICAL_JITTER_MS;
+            } else {
+                delayMs = SUBSEQUENT_TACTICAL_MIN_MS + Math.random() * (SUBSEQUENT_TACTICAL_MAX_MS - SUBSEQUENT_TACTICAL_MIN_MS);
+            }
+
+            tacticalOfferTimeout = setTimeout(() => {
+                hasShownFirstTacticalOffer = true;
+                tacticalOfferAvailable = true;
+                tacticalOfferExpiresAt = performance.now() + TACTICAL_OFFER_LIFETIME_MS;
+                tacticalOfferTab.classList.add('available');
+                tacticalOfferTab.classList.remove('hidden-state');
+                if (tacticalOfferCountdownBubble) {
+                    tacticalOfferCountdownBubble.textContent = '5s';
+                    tacticalOfferCountdownBubble.classList.add('visible');
+                    tacticalOfferCountdownBubble.classList.remove('hidden-state');
+                }
+                SoundEngine.playUnlock();
+            }, delayMs);
+        }
+
+        function closeTacticalChoiceModal() {
+            tacticalChoiceModal.classList.remove('open');
+            updateBlendTopUI();
+        }
+
+        function openTacticalChoiceModal() {
+            if (!tacticalOfferAvailable) return;
+            const ownedStructures = allStructures.filter(s => s.owned > 0);
+            chooseStructureBoostBtn.disabled = ownedStructures.length === 0;
+            structureBoostPreview.textContent = ownedStructures.length > 0
+                ? 'Elige al azar una de tus estructuras y potencia su producción durante 30 segundos.'
+                : 'Necesitás al menos 1 estructura comprada para activar esta opción.';
+            tacticalChoiceModal.classList.add('open');
+            updateBlendTopUI();
+        }
+
+        function consumeTacticalOfferAndScheduleNext() {
+            tacticalOfferAvailable = false;
+            tacticalOfferExpiresAt = 0;
+            tacticalOfferTab.classList.remove('available');
+            if (tacticalOfferCountdownBubble) {
+                tacticalOfferCountdownBubble.classList.remove('visible');
+            }
+            closeTacticalChoiceModal();
+            scheduleNextTacticalOffer();
+        }
+
+        function activateStructureTacticalBoost() {
+            const ownedStructures = allStructures.filter(s => s.owned > 0);
+            if (ownedStructures.length === 0) return;
+
+            const chosen = ownedStructures[Math.floor(Math.random() * ownedStructures.length)];
+            const nextStructure = allStructures[chosen.index + 1];
+            const factor = nextStructure ? Math.max(2, nextStructure.baseRate / chosen.baseRate) : 3;
+
+            if (activeUnionBuff) {
+                activeUnionBuff.structure.unionMultiplier = 1;
+                activeUnionBuff = null;
+            }
+            activeGlobalBuff = null;
+
+            chosen.unionMultiplier = factor;
+            activeUnionBuff = {
+                structure: chosen,
+                factor,
+                startedAt: performance.now(),
+                durationMs: STRUCTURE_BOOST_DURATION_MS
+            };
+
+            const labelName = chosen.displayName || `Estructura ${chosen.number}`;
+            unionBuffText.textContent = `Mejora activa: tus ${labelName} producen más durante 30s!`;
+            unionBuffBanner.classList.add('active');
+            SoundEngine.playBuy();
+            consumeTacticalOfferAndScheduleNext();
+            updateUI();
+        }
+
+        function activateGlobalTacticalBoost() {
+            if (activeUnionBuff) {
+                activeUnionBuff.structure.unionMultiplier = 1;
+                activeUnionBuff = null;
+            }
+
+            activeGlobalBuff = {
+                factor: GLOBAL_BOOST_FACTOR,
+                startedAt: performance.now(),
+                durationMs: GLOBAL_BOOST_DURATION_MS
+            };
+
+            unionBuffText.textContent = `Producción global x${GLOBAL_BOOST_FACTOR} activa durante 10s!`;
+            unionBuffBanner.classList.add('active');
+            SoundEngine.playBuy();
+            consumeTacticalOfferAndScheduleNext();
+            updateUI();
+        }
+
+        tacticalOfferTab.addEventListener('click', openTacticalChoiceModal);
+        closeTacticalModalBtn.addEventListener('click', closeTacticalChoiceModal);
+        chooseStructureBoostBtn.addEventListener('click', activateStructureTacticalBoost);
+        chooseGlobalBoostBtn.addEventListener('click', activateGlobalTacticalBoost);
+
+        setInterval(() => {
+            const now = performance.now();
+
+            if (tacticalOfferAvailable && tacticalOfferExpiresAt > 0) {
+                const remainingOfferMs = tacticalOfferExpiresAt - now;
+                if (remainingOfferMs <= 0) {
+                    expireUnclickedTacticalOffer();
+                } else if (tacticalOfferCountdownBubble) {
+                    tacticalOfferCountdownBubble.textContent = `${Math.ceil(remainingOfferMs / 1000)}s`;
+                }
+            }
+
+            if (activeUnionBuff) {
+                const elapsedBuff = now - activeUnionBuff.startedAt;
+                if (elapsedBuff >= activeUnionBuff.durationMs) {
+                    clearActiveUnionBuff();
+                } else {
+                    const remainingMs = activeUnionBuff.durationMs - elapsedBuff;
+                    const remainingSec = Math.ceil(remainingMs / 1000);
+                    unionBuffSeconds.textContent = `${remainingSec}s`;
+                    unionBuffBar.style.transform = `scaleX(${Math.max(0, remainingMs / activeUnionBuff.durationMs)})`;
+                }
+            } else if (activeGlobalBuff) {
+                const elapsedGlobal = now - activeGlobalBuff.startedAt;
+                if (elapsedGlobal >= activeGlobalBuff.durationMs) {
+                    activeGlobalBuff = null;
+                    unionBuffBanner.classList.remove('active');
+                    updateUI();
+                } else {
+                    const remainingMs = activeGlobalBuff.durationMs - elapsedGlobal;
+                    const remainingSec = Math.ceil(remainingMs / 1000);
+                    unionBuffSeconds.textContent = `${remainingSec}s`;
+                    unionBuffBar.style.transform = `scaleX(${Math.max(0, remainingMs / activeGlobalBuff.durationMs)})`;
+                }
+            }
+
+            const mps = getMatesPerSecond();
+            if (mps > 0) {
+                const generated = mps * 0.1;
+                count += generated;
+                historicalTotal += generated;
+                checkUnlocks();
+                updateUI();
+            }
+        }, 100);
+
+        scheduleNextTacticalOffer();
+        updateUI();
+    </script>
+</body>
+</html>
