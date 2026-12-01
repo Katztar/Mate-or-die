@@ -413,6 +413,48 @@
             transform: translateX(0);
         }
 
+        /* Selector de cantidad de compra (x1, x10, MAX) */
+        #buy-mode-bar {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.4rem;
+            margin-top: 0.65rem;
+            background-color: #181818;
+            border: 1.5px solid #2b2b2b;
+            border-radius: 0.8rem;
+            padding: 0.25rem;
+        }
+
+        .buy-mode-btn {
+            border: 1px solid transparent;
+            border-radius: 0.6rem;
+            padding: 0.35rem 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #a3a3a3;
+            background-color: transparent;
+            cursor: pointer;
+            transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .buy-mode-btn:hover {
+            color: #ffffff;
+            background-color: #242424;
+        }
+
+        .buy-mode-btn:active {
+            transform: scale(0.96);
+        }
+
+        .buy-mode-btn.active {
+            background-color: #00bcd4;
+            color: #002b33;
+            border-color: #4dd0e1;
+            box-shadow: 0 2px 8px rgba(0, 188, 212, 0.32);
+        }
+
         /* Lista desplazable con los 10 espacios numerados */
         #upgrades-list {
             flex: 1;
@@ -420,7 +462,7 @@
             display: flex;
             flex-direction: column;
             gap: 0.55rem;
-            margin-top: 0.75rem;
+            margin-top: 0.65rem;
             padding-right: 0.25rem;
         }
 
@@ -899,12 +941,19 @@
         <div class="flex items-center justify-between pb-3 border-b border-neutral-800">
             <div class="flex items-center gap-2">
                 <span class="text-2xl">🏭</span>
-                <h2 class="text-lg sm:text-xl font-bold tracking-wide text-white">Mejoras</h2>
+                <h2 class="text-lg sm:text-xl font-bold tracking-wide text-white">Estructuras</h2>
             </div>
-            <button id="close-drawer-btn" type="button" aria-label="Cerrar menú de mejoras"
+            <button id="close-drawer-btn" type="button" aria-label="Cerrar menú de estructuras"
                 class="w-9 h-9 rounded-xl bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-neutral-300 hover:text-white border border-neutral-700 flex items-center justify-center text-lg font-bold transition cursor-pointer">
                 ✕
             </button>
+        </div>
+
+        <!-- Selector de cantidad a comprar: x1, x10 o MAX -->
+        <div id="buy-mode-bar" role="group" aria-label="Cantidad de compra">
+            <button id="buy-mode-1" type="button" class="buy-mode-btn active" data-buy-mode="1" aria-pressed="true">x1</button>
+            <button id="buy-mode-10" type="button" class="buy-mode-btn" data-buy-mode="10" aria-pressed="false">x10</button>
+            <button id="buy-mode-max" type="button" class="buy-mode-btn" data-buy-mode="max" aria-pressed="false">MAX</button>
         </div>
 
         <!-- 10 espacios numerados listos para futuras mejoras -->
@@ -919,9 +968,12 @@
                     <span id="palermitano-rate" class="text-xs text-neutral-400 mt-0.5"></span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Toman mucho mate, donde los veas van con su termo, pero se rescatan</span>
                 </div>
-                <div class="buy-pill shrink-0">
-                    <span>🧉</span>
-                    <span id="palermitano-cost">100</span>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                    <div class="buy-pill">
+                        <span>🧉</span>
+                        <span id="palermitano-cost">100</span>
+                    </div>
+                    <span id="palermitano-qty-tag" class="text-[11px] font-bold text-cyan-300 hidden">+1</span>
                 </div>
             </button>
 
@@ -935,9 +987,12 @@
                     <span id="gaucho-rate" class="text-xs text-neutral-400 mt-0.5"></span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Amargo y retruco, carajo!</span>
                 </div>
-                <div class="buy-pill shrink-0">
-                    <span>🧉</span>
-                    <span id="gaucho-cost">1120</span>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                    <div class="buy-pill">
+                        <span>🧉</span>
+                        <span id="gaucho-cost">1120</span>
+                    </div>
+                    <span id="gaucho-qty-tag" class="text-[11px] font-bold text-cyan-300 hidden">+1</span>
                 </div>
             </button>
 
@@ -951,9 +1006,12 @@
                     <span id="structure-3-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">El estudiante convierte 4 mil millones de litros de mate al dia en estudio</span>
                 </div>
-                <div class="buy-pill shrink-0">
-                    <span>🧉</span>
-                    <span id="structure-3-cost">0</span>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                    <div class="buy-pill">
+                        <span>🧉</span>
+                        <span id="structure-3-cost">0</span>
+                    </div>
+                    <span id="structure-3-qty-tag" class="text-[11px] font-bold text-cyan-300 hidden">+1</span>
                 </div>
             </button>
             <button id="upgrade-structure-4" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
@@ -965,9 +1023,12 @@
                     <span id="structure-4-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Por cada molécula de mateína que consume escribe una línea de código. Bastante eficiente</span>
                 </div>
-                <div class="buy-pill shrink-0">
-                    <span>🧉</span>
-                    <span id="structure-4-cost">0</span>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                    <div class="buy-pill">
+                        <span>🧉</span>
+                        <span id="structure-4-cost">0</span>
+                    </div>
+                    <span id="structure-4-qty-tag" class="text-[11px] font-bold text-cyan-300 hidden">+1</span>
                 </div>
             </button>
             <button id="upgrade-structure-5" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
@@ -979,9 +1040,12 @@
                     <span id="structure-5-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Y algo tienen que hacer todo el día</span>
                 </div>
-                <div class="buy-pill shrink-0">
-                    <span>🧉</span>
-                    <span id="structure-5-cost">0</span>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                    <div class="buy-pill">
+                        <span>🧉</span>
+                        <span id="structure-5-cost">0</span>
+                    </div>
+                    <span id="structure-5-qty-tag" class="text-[11px] font-bold text-cyan-300 hidden">+1</span>
                 </div>
             </button>
             <button id="upgrade-structure-6" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
@@ -993,9 +1057,12 @@
                     <span id="structure-6-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Aman toda forma de mate, incluso toman tereré de agua fría. Unos verdaderos psicópatas</span>
                 </div>
-                <div class="buy-pill shrink-0">
-                    <span>🧉</span>
-                    <span id="structure-6-cost">0</span>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                    <div class="buy-pill">
+                        <span>🧉</span>
+                        <span id="structure-6-cost">0</span>
+                    </div>
+                    <span id="structure-6-qty-tag" class="text-[11px] font-bold text-cyan-300 hidden">+1</span>
                 </div>
             </button>
             <button id="upgrade-structure-7" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
@@ -1007,9 +1074,12 @@
                     <span id="structure-7-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Los verdaderos dueños y creadores de la tradición</span>
                 </div>
-                <div class="buy-pill shrink-0">
-                    <span>🧉</span>
-                    <span id="structure-7-cost">0</span>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                    <div class="buy-pill">
+                        <span>🧉</span>
+                        <span id="structure-7-cost">0</span>
+                    </div>
+                    <span id="structure-7-qty-tag" class="text-[11px] font-bold text-cyan-300 hidden">+1</span>
                 </div>
             </button>
             <button id="upgrade-structure-8" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
@@ -1021,9 +1091,12 @@
                     <span id="structure-8-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Se dice que una vez vinieron y tomaron un mate tan rico que se llevaron semillas y ahora toda su cultura lo adora como a un dios</span>
                 </div>
-                <div class="buy-pill shrink-0">
-                    <span>🧉</span>
-                    <span id="structure-8-cost">0</span>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                    <div class="buy-pill">
+                        <span>🧉</span>
+                        <span id="structure-8-cost">0</span>
+                    </div>
+                    <span id="structure-8-qty-tag" class="text-[11px] font-bold text-cyan-300 hidden">+1</span>
                 </div>
             </button>
             <button id="upgrade-structure-9" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
@@ -1035,9 +1108,12 @@
                     <span id="structure-9-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Científicos encontraron un planeta donde la única planta que crece es la Yerba Mate</span>
                 </div>
-                <div class="buy-pill shrink-0">
-                    <span>🧉</span>
-                    <span id="structure-9-cost">0</span>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                    <div class="buy-pill">
+                        <span>🧉</span>
+                        <span id="structure-9-cost">0</span>
+                    </div>
+                    <span id="structure-9-qty-tag" class="text-[11px] font-bold text-cyan-300 hidden">+1</span>
                 </div>
             </button>
             <button id="upgrade-structure-10" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
@@ -1049,9 +1125,12 @@
                     <span id="structure-10-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
                     <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Se dice que Dios se tomó un mate, y como era el primero, escupió y así se creó el universo</span>
                 </div>
-                <div class="buy-pill shrink-0">
-                    <span>🧉</span>
-                    <span id="structure-10-cost">0</span>
+                <div class="flex flex-col items-end gap-0.5 shrink-0">
+                    <div class="buy-pill">
+                        <span>🧉</span>
+                        <span id="structure-10-cost">0</span>
+                    </div>
+                    <span id="structure-10-qty-tag" class="text-[11px] font-bold text-cyan-300 hidden">+1</span>
                 </div>
             </button>
         </div>
@@ -1263,6 +1342,7 @@
         let historicalTotal = 0;
         let factoryUnlocked = false;
         let mutationsUnlocked = false;
+        let buyMode = '1'; // '1' | '10' | 'max'
 
         // Estado de la mejora: Palermitano 👱🏻
         const palermitano = {
@@ -1338,9 +1418,65 @@
             return a * 10;
         }
 
+        // Cálculo de costo acumulado y cantidad máxima comprable
+        function getBulkCost(upgrade, quantity) {
+            if (quantity <= 0) return 0;
+            const r = upgrade.growth;
+            if (Math.abs(r - 1) < 1e-9) return upgrade.cost * quantity;
+            return upgrade.cost * (Math.pow(r, quantity) - 1) / (r - 1);
+        }
+
+        function getMaxAffordablePurchase(upgrade, availableMates) {
+            if (availableMates < upgrade.cost) {
+                return { quantity: 0, totalCost: upgrade.cost };
+            }
+            const r = upgrade.growth;
+            let qty = Math.floor(Math.log((availableMates * (r - 1)) / upgrade.cost + 1) / Math.log(r));
+            if (qty < 1) qty = 1;
+            while (getBulkCost(upgrade, qty + 1) <= availableMates) {
+                qty += 1;
+            }
+            while (qty > 1 && getBulkCost(upgrade, qty) > availableMates) {
+                qty -= 1;
+            }
+            return { quantity: qty, totalCost: getBulkCost(upgrade, qty) };
+        }
+
+        function getPurchasePlan(upgrade) {
+            if (buyMode === '10') {
+                const totalCost = getBulkCost(upgrade, 10);
+                return {
+                    quantity: 10,
+                    totalCost,
+                    canAfford: count >= totalCost
+                };
+            }
+            if (buyMode === 'max') {
+                const maxPlan = getMaxAffordablePurchase(upgrade, count);
+                if (maxPlan.quantity >= 1) {
+                    return {
+                        quantity: maxPlan.quantity,
+                        totalCost: maxPlan.totalCost,
+                        canAfford: true
+                    };
+                }
+                return {
+                    quantity: 1,
+                    totalCost: upgrade.cost,
+                    canAfford: false
+                };
+            }
+            return {
+                quantity: 1,
+                totalCost: upgrade.cost,
+                canAfford: count >= upgrade.cost
+            };
+        }
+
         // Estado de mejora temporal activa sobre estructura
         let activeUnionBuff = null;
         let fairyCooldownUntil = 0;
+        const FAIRY_COOLDOWN_MS = 30000;
 
         // Estado del prestigio / blends
         const MATE_BLENDS = [
@@ -1389,6 +1525,7 @@
         const upgradesDrawer = document.getElementById('upgrades-drawer');
         const upgradesBackdrop = document.getElementById('upgrades-backdrop');
         const closeDrawerBtn = document.getElementById('close-drawer-btn');
+        const buyModeButtons = document.querySelectorAll('.buy-mode-btn');
         const rightTab = document.getElementById('right-tab');
         const rightDrawer = document.getElementById('right-drawer');
         const closeRightDrawerBtn = document.getElementById('close-right-drawer-btn');
@@ -1430,11 +1567,13 @@
         const palermitanoBtn = document.getElementById('upgrade-palermitano');
         const palermitanoCountEl = document.getElementById('palermitano-count');
         const palermitanoCostEl = document.getElementById('palermitano-cost');
+        const palermitanoQtyTagEl = document.getElementById('palermitano-qty-tag');
         const palermitanoRateEl = document.getElementById('palermitano-rate');
 
         const gauchoBtn = document.getElementById('upgrade-gaucho');
         const gauchoCountEl = document.getElementById('gaucho-count');
         const gauchoCostEl = document.getElementById('gaucho-cost');
+        const gauchoQtyTagEl = document.getElementById('gaucho-qty-tag');
         const gauchoNameEl = document.getElementById('gaucho-name');
         const gauchoRateEl = document.getElementById('gaucho-rate');
 
@@ -1443,9 +1582,24 @@
             button: document.getElementById(`upgrade-structure-${structure.number}`),
             count: document.getElementById(`structure-${structure.number}-count`),
             cost: document.getElementById(`structure-${structure.number}-cost`),
+            qtyTag: document.getElementById(`structure-${structure.number}-qty-tag`),
             rate: document.getElementById(`structure-${structure.number}-rate`),
             name: document.getElementById(`structure-${structure.number}-name`)
         }));
+
+        buyModeButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const selectedMode = btn.dataset.buyMode;
+                if (!selectedMode || selectedMode === buyMode) return;
+                buyMode = selectedMode;
+                buyModeButtons.forEach((b) => {
+                    const isActive = b.dataset.buyMode === buyMode;
+                    b.classList.toggle('active', isActive);
+                    b.setAttribute('aria-pressed', String(isActive));
+                });
+                updateUI();
+            });
+        });
 
         const mutationButtons = [];
         allStructures.forEach((structure) => {
@@ -1710,8 +1864,10 @@
             return baseMps * getBlendMultiplier() * globalFactor;
         }
 
-        function syncUpgradeButton(upgrade, btnEl, countEl, costEl, nameEl = null) {
+        function syncUpgradeButton(upgrade, btnEl, countEl, costEl, qtyTagEl = null, nameEl = null) {
             countEl.textContent = `x${formatNumber(upgrade.owned)}`;
+
+            const plan = getPurchasePlan(upgrade);
 
             // El costo se revela cuando el total histórico alcanza la mitad del costo inicial
             if (historicalTotal >= upgrade.initialCost / 2) {
@@ -1722,17 +1878,30 @@
                 upgrade.nameUnlocked = true;
             }
 
-            if (upgrade.costUnlocked || upgrade.everOwned || count >= upgrade.cost) {
-                costEl.textContent = formatCost(upgrade.cost);
+            const showCost = upgrade.costUnlocked || upgrade.everOwned || count >= upgrade.cost;
+            if (showCost) {
+                costEl.textContent = formatCost(plan.totalCost);
             } else {
                 costEl.textContent = '';
             }
 
+            if (qtyTagEl) {
+                if (showCost && plan.quantity > 1) {
+                    qtyTagEl.textContent = `+${formatNumber(plan.quantity)}`;
+                    qtyTagEl.classList.remove('hidden');
+                } else {
+                    qtyTagEl.classList.add('hidden');
+                }
+            }
+
             if (count >= upgrade.cost) {
+                upgrade.descriptionUnlocked = true;
+            }
+
+            if (plan.canAfford) {
                 btnEl.disabled = false;
                 btnEl.classList.remove('locked');
                 btnEl.classList.add('affordable');
-                upgrade.descriptionUnlocked = true;
             } else {
                 btnEl.disabled = true;
                 btnEl.classList.add('locked');
@@ -1802,20 +1971,20 @@
                 button.style.display = historicalTotal >= structure.initialCost / 2 ? 'flex' : 'none';
             });
 
-            syncUpgradeButton(palermitano, palermitanoBtn, palermitanoCountEl, palermitanoCostEl);
+            syncUpgradeButton(palermitano, palermitanoBtn, palermitanoCountEl, palermitanoCostEl, palermitanoQtyTagEl);
             const palermitanoShown = palermitano.everOwned || count >= palermitano.cost;
             palermitanoRateEl.textContent = palermitanoShown
                 ? `+${formatNumber(getEffectiveStructureRate(palermitano))} mates/seg c/u`
                 : '';
 
-            syncUpgradeButton(gaucho, gauchoBtn, gauchoCountEl, gauchoCostEl, gauchoNameEl);
+            syncUpgradeButton(gaucho, gauchoBtn, gauchoCountEl, gauchoCostEl, gauchoQtyTagEl, gauchoNameEl);
             const gauchoShown = gaucho.everOwned || count >= gaucho.cost;
             gauchoRateEl.textContent = gauchoShown
                 ? `+${formatNumber(getEffectiveStructureRate(gaucho))} mates/seg c/u`
                 : '';
 
-            extraStructureElements.forEach(({ structure, button, count: countEl, cost: costEl, rate, name }) => {
-                syncUpgradeButton(structure, button, countEl, costEl, name);
+            extraStructureElements.forEach(({ structure, button, count: countEl, cost: costEl, qtyTag, rate, name }) => {
+                syncUpgradeButton(structure, button, countEl, costEl, qtyTag, name);
                 const shown = structure.everOwned || count >= structure.cost;
                 rate.textContent = shown
                     ? `+${formatNumber(getEffectiveStructureRate(structure))} mates/seg c/u`
@@ -1859,14 +2028,19 @@
         }
 
         function buyUpgrade(upgrade) {
-            if (count < upgrade.cost) return;
+            const plan = getPurchasePlan(upgrade);
+            if (!plan.canAfford || plan.quantity < 1) return;
 
-            count -= upgrade.cost;
-            upgrade.owned += 1;
+            const wasOwnedBefore = upgrade.owned > 0;
+            count = Math.max(0, count - plan.totalCost);
+            upgrade.owned += plan.quantity;
             upgrade.everOwned = true;
             upgrade.costUnlocked = true;
             upgrade.descriptionUnlocked = true;
-            upgrade.cost = upgrade.cost * upgrade.growth;
+            if (upgrade.number >= 2) {
+                upgrade.nameUnlocked = true;
+            }
+            upgrade.cost = upgrade.cost * Math.pow(upgrade.growth, plan.quantity);
             SoundEngine.playBuy();
 
             if (upgrade === palermitano && palermitano.owned >= 1) {
@@ -1875,7 +2049,7 @@
                 rightTab.setAttribute('aria-label', 'Abrir segundo panel');
             }
 
-            if (upgrade.number === 10 && upgrade.owned === 1) {
+            if (upgrade.number === 10 && !wasOwnedBefore && upgrade.owned >= 1) {
                 spawnDivineMateFairy();
             }
 
