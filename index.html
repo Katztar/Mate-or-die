@@ -768,4 +768,1687 @@
             display: none;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 8px 20px
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+        }
+
+        #tactical-offer-countdown-bubble.visible {
+            display: inline-flex;
+        }
+
+        #tactical-offer-countdown-bubble.hidden-state {
+            display: none !important;
+        }
+
+        /* Modal para elegir entre mejora de estructura (30s) o producción global (10s) */
+        #tactical-choice-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 62;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.62);
+        }
+
+        #tactical-choice-modal.open {
+            display: flex;
+        }
+
+        #tactical-choice-card {
+            width: min(94vw, 410px);
+            background: #111111;
+            color: #f5f5f5;
+            border: 2px solid #22c55e;
+            border-radius: 1.25rem;
+            padding: 1.2rem;
+            box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .tactical-option-btn {
+            width: 100%;
+            text-align: left;
+            background: #1a1a1a;
+            border: 1.5px solid #333333;
+            border-radius: 0.95rem;
+            padding: 0.85rem 0.95rem;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .tactical-option-btn:hover:not(:disabled) {
+            border-color: #22c55e;
+            background: #15281d;
+            transform: translateY(-1px);
+        }
+
+        .tactical-option-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Banner activo de efecto (15 segundos) */
+        #union-buff-banner {
+            position: fixed;
+            bottom: 82px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 38;
+            display: none;
+            flex-direction: column;
+            gap: 0.3rem;
+            min-width: min(90vw, 360px);
+            max-width: 94vw;
+            background: rgba(17, 17, 17, 0.94);
+            color: #bbf7d0;
+            border: 2px solid #22c55e;
+            border-radius: 1rem;
+            padding: 0.55rem 0.9rem;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+            pointer-events: none;
+        }
+
+        #union-buff-banner.active {
+            display: flex;
+        }
+
+        .buff-progress-track {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.16);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .buff-progress-bar {
+            width: 100%;
+            height: 100%;
+            background: #22c55e;
+            transform-origin: left center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Menú inferior en la base con 4 botones (se despliega hacia arriba al llegar a los 100 mates) -->
+    <nav id="bottom-dock" aria-label="Menú principal inferior">
+        <button id="factory-tab" class="dock-tab-btn" type="button" aria-label="Abrir menú de estructuras" aria-expanded="false" aria-controls="upgrades-drawer">🏭</button>
+        <button id="mutations-tab" class="dock-tab-btn locked-slot" type="button" aria-label="Mejoras bloqueadas" aria-expanded="false" aria-controls="mutations-drawer" disabled>?</button>
+        <button id="right-tab" class="dock-tab-btn locked-slot" type="button" aria-label="Segundo panel bloqueado" aria-expanded="false" aria-controls="right-drawer" disabled>💬</button>
+        <button id="future-tab" class="dock-tab-btn locked-slot" type="button" aria-label="Próximamente" disabled>?</button>
+    </nav>
+
+    <aside id="mutations-drawer" aria-label="Mejoras genéticas" aria-hidden="true">
+        <div class="flex items-center justify-between pb-3 border-b border-neutral-800">
+            <div class="flex items-center gap-2"><span class="text-2xl">🧬</span><h2 class="text-lg sm:text-xl font-bold tracking-wide text-white">Mejoras</h2></div>
+            <button id="close-mutations-btn" type="button" aria-label="Cerrar mejoras" class="w-9 h-9 rounded-xl bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-neutral-300 hover:text-white border border-neutral-700 flex items-center justify-center text-lg font-bold transition cursor-pointer">✕</button>
+        </div>
+        <div id="mutations-list" role="list"></div>
+    </aside>
+
+    <!-- Panel lateral "¿Que esta diciendo la gente?", desplegable desde la derecha -->
+    <aside id="right-drawer" aria-label="¿Que esta diciendo la gente?" aria-hidden="true">
+        <div class="flex items-center justify-between pb-3 border-b border-neutral-800">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-2xl shrink-0">💬</span>
+                <h2 class="text-base sm:text-lg font-bold tracking-wide text-white truncate">¿Que esta diciendo la gente?</h2>
+            </div>
+            <button id="close-right-drawer-btn" type="button" aria-label="Cerrar ¿Que esta diciendo la gente?"
+                class="w-9 h-9 rounded-xl bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-neutral-300 hover:text-white border border-neutral-700 flex items-center justify-center text-lg font-bold transition cursor-pointer shrink-0">
+                ✕
+            </button>
+        </div>
+        <div id="right-list" role="list">
+            <div class="people-row" role="listitem" data-structure-index="0" aria-label="Palermitano">
+                <div class="people-row-title" id="people-row-title-0">Palermitano 👱🏻</div>
+                <div class="people-row-track" id="people-row-track-0"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="1" aria-label="Gaucho">
+                <div class="people-row-title" id="people-row-title-1">Gaucho 🧔🏻</div>
+                <div class="people-row-track" id="people-row-track-1"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="2" aria-label="Estudiante">
+                <div class="people-row-title" id="people-row-title-2">Estudiante 🧑‍🎓</div>
+                <div class="people-row-track" id="people-row-track-2"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="3" aria-label="Programador">
+                <div class="people-row-title" id="people-row-title-3">Programador 💻</div>
+                <div class="people-row-track" id="people-row-track-3"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="4" aria-label="Munipa">
+                <div class="people-row-title" id="people-row-title-4">Munipa 🫃</div>
+                <div class="people-row-track" id="people-row-track-4"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="5" aria-label="Paraguayo">
+                <div class="people-row-title" id="people-row-title-5">Paraguayo 🇵🇾</div>
+                <div class="people-row-track" id="people-row-track-5"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="6" aria-label="Guaraní">
+                <div class="people-row-title" id="people-row-title-6">Guaraní 🍐</div>
+                <div class="people-row-track" id="people-row-track-6"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="7" aria-label="Aliens">
+                <div class="people-row-title" id="people-row-title-7">Aliens 👽</div>
+                <div class="people-row-track" id="people-row-track-7"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="8" aria-label="Planeta de Mate">
+                <div class="people-row-title" id="people-row-title-8">Planeta de Mate 🪐</div>
+                <div class="people-row-track" id="people-row-track-8"></div>
+            </div>
+            <div class="people-row" role="listitem" data-structure-index="9" aria-label="D I O S">
+                <div class="people-row-title" id="people-row-title-9">D I O S 🧿</div>
+                <div class="people-row-track" id="people-row-track-9"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Backdrop oscuro solo activo al abrir el menú -->
+    <div id="upgrades-backdrop" aria-hidden="true"></div>
+
+    <!-- Menú lateral desplegable de mejoras -->
+    <aside id="upgrades-drawer" aria-label="Menú de mejoras" aria-hidden="true">
+        <div class="flex items-center justify-between pb-3 border-b border-neutral-800">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🏭</span>
+                <h2 class="text-lg sm:text-xl font-bold tracking-wide text-white">Mejoras</h2>
+            </div>
+            <button id="close-drawer-btn" type="button" aria-label="Cerrar menú de mejoras"
+                class="w-9 h-9 rounded-xl bg-neutral-900 hover:bg-neutral-800 active:scale-95 text-neutral-300 hover:text-white border border-neutral-700 flex items-center justify-center text-lg font-bold transition cursor-pointer">
+                ✕
+            </button>
+        </div>
+
+        <!-- 10 espacios numerados listos para futuras mejoras -->
+        <div id="upgrades-list" role="list">
+            <!-- Renglón 1: Primera mejora activa (Palermitano) -->
+            <button id="upgrade-palermitano" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
+                <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-bold text-white text-sm sm:text-base truncate">Palermitano 👱🏻</span>
+                        <span id="palermitano-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                    </div>
+                    <span id="palermitano-rate" class="text-xs text-neutral-400 mt-0.5"></span>
+                    <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Toman mucho mate, donde los veas van con su termo, pero se rescatan</span>
+                </div>
+                <div class="buy-pill shrink-0">
+                    <span>🧉</span>
+                    <span id="palermitano-cost">100</span>
+                </div>
+            </button>
+
+            <!-- Renglón 2: Segunda mejora activa (Gaucho 🧔🏻) -->
+            <button id="upgrade-gaucho" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
+                <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span id="gaucho-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
+                        <span id="gaucho-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                    </div>
+                    <span id="gaucho-rate" class="text-xs text-neutral-400 mt-0.5"></span>
+                    <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Amargo y retruco, carajo!</span>
+                </div>
+                <div class="buy-pill shrink-0">
+                    <span>🧉</span>
+                    <span id="gaucho-cost">1120</span>
+                </div>
+            </button>
+
+            <!-- Estructuras 3 a 10 -->
+            <button id="upgrade-structure-3" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
+                <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span id="structure-3-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
+                        <span id="structure-3-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                    </div>
+                    <span id="structure-3-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
+                    <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">El estudiante convierte 4 mil millones de litros de mate al dia en estudio</span>
+                </div>
+                <div class="buy-pill shrink-0">
+                    <span>🧉</span>
+                    <span id="structure-3-cost">0</span>
+                </div>
+            </button>
+            <button id="upgrade-structure-4" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
+                <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span id="structure-4-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
+                        <span id="structure-4-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                    </div>
+                    <span id="structure-4-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
+                    <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Por cada molécula de mateína que consume escribe una línea de código. Bastante eficiente</span>
+                </div>
+                <div class="buy-pill shrink-0">
+                    <span>🧉</span>
+                    <span id="structure-4-cost">0</span>
+                </div>
+            </button>
+            <button id="upgrade-structure-5" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
+                <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span id="structure-5-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
+                        <span id="structure-5-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                    </div>
+                    <span id="structure-5-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
+                    <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Y algo tienen que hacer todo el día</span>
+                </div>
+                <div class="buy-pill shrink-0">
+                    <span>🧉</span>
+                    <span id="structure-5-cost">0</span>
+                </div>
+            </button>
+            <button id="upgrade-structure-6" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
+                <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span id="structure-6-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
+                        <span id="structure-6-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                    </div>
+                    <span id="structure-6-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
+                    <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Aman toda forma de mate, incluso toman tereré de agua fría. Unos verdaderos psicópatas</span>
+                </div>
+                <div class="buy-pill shrink-0">
+                    <span>🧉</span>
+                    <span id="structure-6-cost">0</span>
+                </div>
+            </button>
+            <button id="upgrade-structure-7" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
+                <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span id="structure-7-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
+                        <span id="structure-7-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                    </div>
+                    <span id="structure-7-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
+                    <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Los verdaderos dueños y creadores de la tradición</span>
+                </div>
+                <div class="buy-pill shrink-0">
+                    <span>🧉</span>
+                    <span id="structure-7-cost">0</span>
+                </div>
+            </button>
+            <button id="upgrade-structure-8" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
+                <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span id="structure-8-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
+                        <span id="structure-8-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                    </div>
+                    <span id="structure-8-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
+                    <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Se dice que una vez vinieron y tomaron un mate tan rico que se llevaron semillas y ahora toda su cultura lo adora como a un dios</span>
+                </div>
+                <div class="buy-pill shrink-0">
+                    <span>🧉</span>
+                    <span id="structure-8-cost">0</span>
+                </div>
+            </button>
+            <button id="upgrade-structure-9" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
+                <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span id="structure-9-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
+                        <span id="structure-9-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                    </div>
+                    <span id="structure-9-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
+                    <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Científicos encontraron un planeta donde la única planta que crece es la Yerba Mate</span>
+                </div>
+                <div class="buy-pill shrink-0">
+                    <span>🧉</span>
+                    <span id="structure-9-cost">0</span>
+                </div>
+            </button>
+            <button id="upgrade-structure-10" type="button" class="upgrade-item locked text-left w-full" role="listitem" disabled>
+                <div class="flex flex-col min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span id="structure-10-name" class="font-bold text-white text-sm sm:text-base truncate">???</span>
+                        <span id="structure-10-count" class="text-xs font-bold px-1.5 py-0.5 rounded-md bg-neutral-800 text-cyan-300 border border-neutral-700">x0</span>
+                    </div>
+                    <span id="structure-10-rate" class="text-xs text-neutral-400 mt-0.5">+0 mates/seg c/u</span>
+                    <span class="structure-description text-xs italic text-neutral-600 mt-0.5 leading-snug">Se dice que Dios se tomó un mate, y como era el primero, escupió y así se creó el universo</span>
+                </div>
+                <div class="buy-pill shrink-0">
+                    <span>🧉</span>
+                    <span id="structure-10-cost">0</span>
+                </div>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Botón flotante superior del blend actual -->
+    <div id="blend-top-wrapper">
+        <button id="blend-pill-btn" type="button" aria-label="Información del blend actual" aria-expanded="false">
+            <span>🌿</span>
+            <span id="current-blend-label">Blend: Chamigo</span>
+        </button>
+        <div id="blend-info-bubble" role="status" aria-live="polite"></div>
+    </div>
+
+    <!-- Contador superior centrado al 3% del borde superior -->
+    <header id="score-container" aria-live="polite" class="flex flex-col items-center">
+        <div id="score-badge">
+            <span class="text-xl sm:text-2xl">🧉</span>
+            <span id="score">0</span>
+        </div>
+        <div id="historic-total">Total histórico: 0</div>
+        <div id="mps-badge">+0 / seg</div>
+    </header>
+
+    <!-- Área central de juego -->
+    <main id="game-area">
+        <button id="mate-btn" type="button" aria-label="Cebar mate, sumar 1 punto">
+            🧉
+        </button>
+    </main>
+
+    <!-- Hada Gorda Sindicalista en pantalla (solo el emoji, 15s total: 5s fade-in, 5s plena, 5s fade-out) -->
+    <button id="union-fairy" type="button" aria-label="Hada Gorda Sindicalista">
+        <span class="fairy-emoji">🧚</span>
+    </button>
+
+    <!-- Hada especial al tener D I O S (emoji de mate) -->
+    <button id="divine-mate-fairy" type="button" aria-label="Reinicio de prestigio con nuevo blend de yerba mate">
+        <span class="divine-mate-emoji">🧉</span>
+    </button>
+
+    <!-- Modal para confirmar el reinicio hacia el siguiente blend de yerba mate -->
+    <div id="prestige-modal" role="dialog" aria-modal="true" aria-labelledby="prestige-title">
+        <div id="prestige-card">
+            <div class="flex items-center justify-between gap-2 border-b border-neutral-800 pb-2.5">
+                <h2 id="prestige-title" class="text-lg font-bold text-cyan-300">✨ Nuevo Blend de Yerba Mate</h2>
+                <button id="close-prestige-modal-btn" type="button" aria-label="Cancelar reinicio"
+                    class="w-8 h-8 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-700 font-bold cursor-pointer">✕</button>
+            </div>
+            <p id="prestige-summary" class="text-sm text-neutral-200 leading-relaxed"></p>
+            <p class="text-xs text-neutral-400 leading-snug">
+                Se reiniciarán tus mates actuales, el total histórico de la partida y las estructuras/mejoras compradas para cebar con un nuevo blend de mayor multiplicador.
+            </p>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button id="cancel-prestige-btn" type="button"
+                    class="px-3.5 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 text-sm font-bold cursor-pointer">
+                    Seguir así
+                </button>
+                <button id="confirm-prestige-btn" type="button"
+                    class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-neutral-950 text-sm font-bold cursor-pointer">
+                    Reiniciar con nuevo blend
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Globo negro con cuenta regresiva de 5 segundos al lado de la pestaña -->
+    <div id="tactical-offer-countdown-bubble" aria-live="polite">5s</div>
+
+    <!-- Pestaña especial de mejora táctica (estructura 30s vs global 10s) -->
+    <button id="tactical-offer-tab" type="button" aria-label="Elegir mejora temporal">
+        <span>⚡</span>
+        <span class="text-xs sm:text-sm font-bold text-white">Mejora disponible</span>
+    </button>
+
+    <!-- Modal de elección de mejora temporal -->
+    <div id="tactical-choice-modal" role="dialog" aria-modal="true" aria-labelledby="tactical-choice-title">
+        <div id="tactical-choice-card">
+            <div class="flex items-center justify-between gap-2 border-b border-neutral-800 pb-2.5">
+                <h2 id="tactical-choice-title" class="text-lg font-bold text-green-400">⚡ Elige tu mejora temporal</h2>
+                <button id="close-tactical-modal-btn" type="button" aria-label="Cerrar elección"
+                    class="w-8 h-8 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-neutral-300 hover:text-white border border-neutral-700 font-bold cursor-pointer">✕</button>
+            </div>
+            <p class="text-xs sm:text-sm text-neutral-300 leading-snug">
+                Solo podés activar una opción por aparición:
+            </p>
+            <button id="choose-structure-boost-btn" type="button" class="tactical-option-btn">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-white text-sm sm:text-base">🏭 Mejorar una estructura</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-green-500/20 text-green-300 border border-green-500/40">30s</span>
+                </div>
+                <span id="structure-boost-preview" class="text-xs text-neutral-400">Potencia una estructura que poseas durante 30 segundos.</span>
+            </button>
+            <button id="choose-global-boost-btn" type="button" class="tactical-option-btn">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-white text-sm sm:text-base">🌿 Producción global (x3)</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">10s</span>
+                </div>
+                <span class="text-xs text-neutral-400">Multiplica toda tu producción por 3 durante 10 segundos.</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Banner de efecto activo -->
+    <div id="union-buff-banner" aria-live="polite">
+        <div class="flex items-center justify-between gap-2 text-xs sm:text-sm font-bold">
+            <span id="union-buff-text">🧚 Hada Gorda Sindicalista activa</span>
+            <span id="union-buff-seconds">15s</span>
+        </div>
+        <div class="buff-progress-track">
+            <div id="union-buff-bar" class="buff-progress-bar"></div>
+        </div>
+    </div>
+
+    <script>
+        // Estado principal del juego
+        let count = 0;
+        let historicalTotal = 0;
+        let factoryUnlocked = false;
+        let mutationsUnlocked = false;
+
+        // Estado de la mejora: Palermitano 👱🏻
+        const palermitano = {
+            owned: 0,
+            displayName: 'Palermitano 👱🏻',
+            initialCost: 100,
+            cost: 100,
+            rate: 0.5,        // 0.5 mates por segundo
+            growth: 1.12      // +12% respecto al precio anterior
+        };
+
+        // Estado de la mejora: Gaucho 🧔🏻
+        const gaucho = {
+            owned: 0,
+            initialCost: 1120,
+            cost: 1120,
+            rate: 7,          // 7 mates por segundo
+            growth: 1.12,     // +12% respecto al precio anterior
+            nameUnlocked: false,
+            displayName: 'Gaucho 🧔🏻'
+        };
+
+        // Estructuras 3 a 10.
+        // Cada estructura toma como base la estructura inmediatamente anterior:
+        // costo x15, x16, x17... y producción x15, x14, x13...
+        // Cada estructura aumenta su propio costo un 12% después de cada compra.
+        const extraStructures = [];
+        let previousInitialCost = gaucho.cost;
+        let previousRate = gaucho.rate;
+
+        for (let number = 3; number <= 10; number++) {
+            const multiplier = number === 3 ? 15 : number + 12;
+            const productionMultiplier = number === 3 ? 15 : 18 - number;
+            const initialCost = previousInitialCost * multiplier;
+            const rate = previousRate * productionMultiplier;
+
+            const structureNames = {
+                3: 'Estudiante 🧑‍🎓',
+                4: 'Programador 💻',
+                5: 'Munipa 🫃',
+                6: 'Paraguayo 🇵🇾',
+                7: 'Guaraní 🍐',
+                8: 'Aliens 👽',
+                9: 'Planeta de Mate 🪐',
+                10: 'D I O S 🧿'
+            };
+
+            extraStructures.push({
+                number,
+                owned: 0,
+                displayName: structureNames[number] || `Estructura ${number}`,
+                initialCost,
+                cost: initialCost,
+                rate,
+                growth: 1.12,
+                nameUnlocked: false
+            });
+
+            previousInitialCost = initialCost;
+            previousRate = rate;
+        }
+
+        // Las mejoras genéticas consumen unidades de su estructura correspondiente.
+        // Requisitos por nivel: 10, 20, 30, 50, 80... (Fibonacci x 10).
+        const allStructures = [palermitano, gaucho, ...extraStructures];
+        allStructures.forEach((structure, idx) => {
+            structure.index = idx;
+            structure.mutationLevel = 0;
+            structure.baseRate = structure.rate;
+            structure.unionMultiplier = 1;
+            structure.mutationRevealed = false;
+        });
+
+        function fibonacciRequirement(level) {
+            let a = 1, b = 2;
+            for (let i = 0; i < level; i++) [a, b] = [b, a + b];
+            return a * 10;
+        }
+
+        // Estado del Hada Gorda Sindicalista
+        const FAIRY_SCREEN_DURATION_MS = 15000;   // 15 segundos en pantalla (5s fade-in + 5s plena + 5s fade-out)
+        const FAIRY_BUFF_DURATION_MS = 15000;     // 15 segundos de efecto
+        const FAIRY_INTERVAL_MS = 7 * 60 * 1000;  // Cada 7 minutos
+        const FAIRY_CLICK_ODDS = 256;             // 1 en 256 por toque en el mate
+
+        const FAIRY_COOLDOWN_MS = 2 * 60 * 1000; // 2 minutos tras activar un hada
+        let fairySpawnTimeout = null;
+        let fairyHideTimeout = null;
+        let activeUnionBuff = null; // { structure, factor, startedAt, durationMs }
+        let fairyCooldownUntil = 0;
+
+        function isAnyFairyBusy() {
+            const unionVisible = unionFairyBtn && unionFairyBtn.classList.contains('visible');
+            const divineVisible = divineMateFairyBtn && divineMateFairyBtn.classList.contains('visible');
+            const buffRunning = Boolean(activeUnionBuff);
+            const modalOpen = prestigeModal && prestigeModal.classList.contains('open');
+            const inCooldown = performance.now() < fairyCooldownUntil;
+            return unionVisible || divineVisible || buffRunning || modalOpen || inCooldown;
+        }
+
+        // Referencias al DOM
+        const mateBtn = document.getElementById('mate-btn');
+        const scoreEl = document.getElementById('score');
+        const historicTotalEl = document.getElementById('historic-total');
+        const mpsBadge = document.getElementById('mps-badge');
+        const bottomDock = document.getElementById('bottom-dock');
+        const factoryTab = document.getElementById('factory-tab');
+        const upgradesDrawer = document.getElementById('upgrades-drawer');
+        const upgradesBackdrop = document.getElementById('upgrades-backdrop');
+        const closeDrawerBtn = document.getElementById('close-drawer-btn');
+        const rightTab = document.getElementById('right-tab');
+        const rightDrawer = document.getElementById('right-drawer');
+        const closeRightDrawerBtn = document.getElementById('close-right-drawer-btn');
+        const mutationsTab = document.getElementById('mutations-tab');
+        const mutationsDrawer = document.getElementById('mutations-drawer');
+        const closeMutationsBtn = document.getElementById('close-mutations-btn');
+        const mutationsList = document.getElementById('mutations-list');
+        const unionFairyBtn = document.getElementById('union-fairy');
+        const unionBuffBanner = document.getElementById('union-buff-banner');
+        const unionBuffText = document.getElementById('union-buff-text');
+        const unionBuffSeconds = document.getElementById('union-buff-seconds');
+        const unionBuffBar = document.getElementById('union-buff-bar');
+
+        // Referencias de la mejora Palermitano
+        const palermitanoBtn = document.getElementById('upgrade-palermitano');
+        const palermitanoCountEl = document.getElementById('palermitano-count');
+        const palermitanoCostEl = document.getElementById('palermitano-cost');
+        const palermitanoRateEl = document.getElementById('palermitano-rate');
+
+        // Referencias de la mejora Gaucho
+        const gauchoBtn = document.getElementById('upgrade-gaucho');
+        const gauchoCountEl = document.getElementById('gaucho-count');
+        const gauchoCostEl = document.getElementById('gaucho-cost');
+        const gauchoNameEl = document.getElementById('gaucho-name');
+        const gauchoRateEl = document.getElementById('gaucho-rate');
+
+        const extraStructureElements = extraStructures.map(structure => ({
+            structure,
+            button: document.getElementById(`upgrade-structure-${structure.number}`),
+            count: document.getElementById(`structure-${structure.number}-count`),
+            cost: document.getElementById(`structure-${structure.number}-cost`),
+            rate: document.getElementById(`structure-${structure.number}-rate`),
+            name: document.getElementById(`structure-${structure.number}-name`)
+        }));
+
+        const mutationButtons = [];
+        allStructures.forEach((structure) => {
+            const row = document.createElement('div');
+            row.className = 'upgrade-item locked';
+            row.style.display = 'none';
+            row.setAttribute('role', 'listitem');
+            row.innerHTML = `<div class="flex flex-col min-w-0"><span class="font-bold text-white text-sm sm:text-base truncate"></span><span class="mutation-detail text-xs text-neutral-400 mt-0.5"></span></div><button type="button" class="buy-pill mutation-buy" disabled>Mejorar</button>`;
+            const title = row.querySelector('.font-bold');
+            const detail = row.querySelector('.mutation-detail');
+            const button = row.querySelector('.mutation-buy');
+            title.textContent = `${structure.displayName || `Estructura ${structure.number}`} + mejora`;
+            button.addEventListener('click', () => {
+                const requirement = fibonacciRequirement(structure.mutationLevel);
+                if (structure.owned < requirement) return;
+                structure.owned -= requirement;
+                // El precio de la próxima unidad se recalcula según la cantidad
+                // que queda, para que consumir estructuras también retroceda su costo.
+                structure.cost = structure.initialCost * Math.pow(structure.growth, structure.owned);
+                structure.rate *= 2;
+                structure.mutationLevel += 1;
+                updateUI();
+            });
+            mutationsList.appendChild(row);
+            mutationButtons.push({ structure, row, title, detail, button });
+        });
+
+        // Frases típicas que aparecen de derecha a izquierda según cada estructura comprada
+        const STRUCTURE_QUOTES = {
+            0: [
+                'Hay una nueva cervecería por acá. Si, otra más.',
+                '¿Ya probaste las empanadas brillantes?',
+                'Un flat white y un mate de especialidad, porfa.'
+            ],
+            1: [
+                'Amargo y retruco, carajo!',
+                'El agua no se hierve, se corta antes de que chille.',
+                'Sin azúcar, que la yerba no es postre.',
+                'A campo abierto el mate entra distinto.'
+            ],
+            2: [
+                'Cuatro mil millones de litros de mate y recién arranco el apunte.',
+                'Me quedé hasta las 10 de la mañana estudiando y el parcial es en 20 minutos.',
+                '¿Joda? No papá, mañana tengo clases.',
+                'Se me enfrió el mate de nuevo lpmqlrp.'
+            ],
+            3: [
+                'Por cada molécula de mateína sale una línea de código.',
+                'Estuve 3 horas buscando el error. No, sigo buscandolo.',
+                'Mate, café, energizante, lo que sea, sigue trayendolo.',
+                'Me compré una PC de 8.999USD. Ahora puedo abrir Atom.'
+            ],
+            4: [
+                '*Le da un sorbo largo* vas a tener que ir acá a la vuelta, pero ya cerró.',
+                '¿No vamo' a pode' come' ma' micochito?.',
+                'Sin la fotocopia del DNI no puedo hacer nada.',
+                'Vas a tener que volver otro día, mañana no, que hay paro.'
+            ],
+            5: [
+                'Está un poco... Tramboliko.',
+                'Voy por el cuarto termo y apenas me levanté hace 10 minutos.',
+                '¡Qué piru chalái ya estás, mi hija!.',
+                'Macanada nomás luego decís.'
+            ],
+            6: [
+                'De acá nació la hoja sagrada que hoy mueve todo.',
+                'La selva y el mate van de la mano desde siempre.',
+                'Respeto a la yerba que alimenta el alma.',
+                'Cada sorbo guarda la memoria del monte.'
+            ],
+            7: [
+                '(Traducido) El otro día nos llevamos una vaca. El hdp de ɌꗞᗹꗛɌꞆꗞ se mandó un asado de la reput...',
+                'El unico rayo que ilumina es el de mi atractor.',
+                'Le pusimos mate al motor. Llegamos a Andromeda en media hora.',
+                'Llevamos yerba a nuestra galaxia, ahora tomamos todo el día.'
+            ],
+            8: [
+                'Un planeta entero cubierto de yerba mate, un paraíso.',
+                'Los océanos acá son de agua caliente para cebar.',
+                'En cada cráter brota una planta de yerba.',
+                'Toda vida en el planeta toma mate.'
+            ],
+            9: [
+                'Lo admito, el primer mate estaba buenísimo.',
+                '¿Eva? Y... Media boluda.',
+                '¿Cómo hacen para tomar mate en algo que se llama PORONGO? ahre.',
+                'Les di el mate para energizar, no para caretear.'
+            ]
+        };
+
+        const rowMarqueeLoops = new Map();
+
+        function buildShuffledQuoteQueue(structureIndex, lastQuote = null) {
+            const baseQuotes = STRUCTURE_QUOTES[structureIndex] || ['Tomando unos mates.'];
+            const queue = [...baseQuotes];
+
+            for (let i = queue.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [queue[i], queue[j]] = [queue[j], queue[i]];
+            }
+
+            if (queue.length > 1 && lastQuote !== null && queue[0] === lastQuote) {
+                const swapIdx = 1 + Math.floor(Math.random() * (queue.length - 1));
+                [queue[0], queue[swapIdx]] = [queue[swapIdx], queue[0]];
+            }
+
+            return queue;
+        }
+
+        function pickNextQuoteFromQueue(state, structureIndex) {
+            if (!Array.isArray(state.queue) || state.queue.length === 0) {
+                state.queue = buildShuffledQuoteQueue(structureIndex, state.lastQuote);
+            }
+            const nextQuote = state.queue.shift();
+            state.lastQuote = nextQuote;
+            return nextQuote;
+        }
+
+        function stopMarqueeLoop(structureIndex) {
+            const state = rowMarqueeLoops.get(structureIndex);
+            if (state && state.timeoutId) {
+                clearTimeout(state.timeoutId);
+            }
+            rowMarqueeLoops.delete(structureIndex);
+
+            const track = document.getElementById(`people-row-track-${structureIndex}`);
+            if (track) track.innerHTML = '';
+        }
+
+        function scheduleNextQuoteInTrack(structureIndex) {
+            const state = rowMarqueeLoops.get(structureIndex);
+            const track = document.getElementById(`people-row-track-${structureIndex}`);
+            const structure = allStructures[structureIndex];
+            if (!state || !track || !structure || structure.owned <= 0) return;
+
+            const quoteText = pickNextQuoteFromQueue(state, structureIndex);
+
+            const el = document.createElement('span');
+            el.className = 'people-marquee-quote';
+            el.textContent = quoteText;
+
+            // Velocidad reducida y constante por renglón para que no se encimen
+            const pxPerSecond = 42;
+            track.appendChild(el);
+
+            const trackWidth = Math.max(track.clientWidth || 280, 220);
+            const textWidth = Math.max(el.getBoundingClientRect().width || 180, 80);
+            const totalTravelPx = trackWidth + textWidth + 90;
+            const durationMs = Math.round((totalTravelPx / pxPerSecond) * 1000);
+
+            el.style.animationDuration = `${durationMs}ms`;
+            el.addEventListener('animationend', () => {
+                el.remove();
+            });
+
+            // Espera a que el mensaje actual avance lo suficiente para que haya espacio limpio detrás
+            const spacingGapPx = 110;
+            const gapMs = Math.round(((textWidth + spacingGapPx) / pxPerSecond) * 1000);
+            const nextDelayMs = Math.max(gapMs, Math.round(durationMs * 0.72));
+
+            state.timeoutId = setTimeout(() => {
+                if (!rowMarqueeLoops.has(structureIndex)) return;
+                scheduleNextQuoteInTrack(structureIndex);
+            }, nextDelayMs);
+        }
+
+        function ensureMarqueeLoop(structureIndex, shouldRun) {
+            if (!shouldRun) {
+                stopMarqueeLoop(structureIndex);
+                return;
+            }
+
+            if (!rowMarqueeLoops.has(structureIndex)) {
+                rowMarqueeLoops.set(structureIndex, {
+                    timeoutId: null,
+                    queue: buildShuffledQuoteQueue(structureIndex),
+                    lastQuote: null
+                });
+                scheduleNextQuoteInTrack(structureIndex);
+            }
+        }
+
+        function updatePeopleRows() {
+            allStructures.forEach((structure, idx) => {
+                const rowEl = document.querySelector(`.people-row[data-structure-index="${idx}"]`);
+                const titleEl = document.getElementById(`people-row-title-${idx}`);
+                const isOwned = structure.owned > 0;
+
+                if (titleEl) {
+                    titleEl.textContent = structure.displayName || `Estructura ${structure.number}`;
+                }
+
+                if (rowEl) {
+                    rowEl.classList.toggle('active-structure', isOwned);
+                }
+
+                ensureMarqueeLoop(idx, isOwned);
+            });
+        }
+
+        function formatNumber(value) {
+            if (!Number.isFinite(value)) return String(value);
+            const sign = value < 0 ? '-' : '';
+            const absolute = Math.abs(value);
+            if (absolute < 1000) {
+                return sign + (Number.isInteger(absolute)
+                    ? absolute.toString()
+                    : Number(absolute.toFixed(1)).toString());
+            }
+
+            const suffixes = [
+                'mil', 'millones', 'mil millones', 'billones', 'mil billones',
+                'trillones', 'mil trillones', 'cuatrillones', 'mil cuatrillones',
+                'quintillones', 'mil quintillones', 'sextillones', 'mil sextillones',
+                'septillones', 'mil septillones', 'octillones', 'mil octillones',
+                'nonillones', 'mil nonillones', 'decillones'
+            ];
+            let tier = Math.floor(Math.log10(absolute) / 3);
+            let scaled = absolute / Math.pow(1000, tier);
+            let rounded = Number(scaled.toFixed(1));
+
+            if (rounded >= 1000) {
+                tier += 1;
+                scaled = absolute / Math.pow(1000, tier);
+                rounded = Number(scaled.toFixed(1));
+            }
+
+            const suffix = suffixes[tier - 1] || `10^${tier * 3}`;
+            return `${sign}${rounded} ${suffix}`;
+        }
+
+        function formatCost(value) {
+            return formatNumber(value);
+        }
+
+        function getEffectiveStructureRate(structure) {
+            return structure.rate * (structure.unionMultiplier || 1);
+        }
+
+        /**
+         * Calcula la producción total por segundo actual
+         */
+        function getMatesPerSecond() {
+            const baseMps = allStructures.reduce(
+                (total, structure) => total + (structure.owned * getEffectiveStructureRate(structure)),
+                0
+            );
+            const globalFactor = activeGlobalBuff ? activeGlobalBuff.factor : 1;
+            return baseMps * getBlendMultiplier() * globalFactor;
+        }
+
+        /**
+         * Actualiza el estado visual y habilitación de un botón de mejora
+         */
+        function syncUpgradeButton(upgrade, btnEl, countEl, costEl, nameEl = null) {
+            countEl.textContent = `x${formatNumber(upgrade.owned)}`;
+
+            if (count >= upgrade.cost || upgrade.everOwned) {
+                if (count >= upgrade.cost && nameEl) upgrade.nameUnlocked = true;
+                costEl.textContent = formatCost(upgrade.cost);
+            } else {
+                costEl.textContent = '';
+            }
+
+            if (count >= upgrade.cost) {
+                btnEl.disabled = false;
+                btnEl.classList.remove('locked');
+                btnEl.classList.add('affordable');
+                upgrade.descriptionUnlocked = true;
+            } else {
+                btnEl.disabled = true;
+                btnEl.classList.add('locked');
+                btnEl.classList.remove('affordable');
+            }
+
+            const isBuffed = activeUnionBuff && activeUnionBuff.structure === upgrade;
+            btnEl.classList.toggle('union-buffed', Boolean(isBuffed));
+
+            const descriptionEl = btnEl.querySelector('.structure-description');
+            if (descriptionEl) {
+                descriptionEl.classList.toggle('revealed', !!upgrade.descriptionUnlocked);
+            }
+
+            if (nameEl) {
+                nameEl.textContent = upgrade.nameUnlocked ? (upgrade.displayName || `Estructura ${upgrade.number}`) : '???';
+            }
+        }
+
+        /**
+         * Actualiza los valores visuales del contador, MPS y estado de compras
+         */
+        function updateUI() {
+            scoreEl.textContent = formatNumber(Math.floor(count));
+            historicTotalEl.textContent = `Total histórico: ${formatNumber(Math.floor(historicalTotal))}`;
+
+            const mps = getMatesPerSecond();
+            if (mps > 0) {
+                mpsBadge.textContent = `+${formatNumber(mps)} / seg`;
+                mpsBadge.classList.add('visible');
+            } else {
+                mpsBadge.classList.remove('visible');
+            }
+
+            palermitanoBtn.style.display = historicalTotal >= palermitano.initialCost / 2 ? 'flex' : 'none';
+            gauchoBtn.style.display = historicalTotal >= gaucho.initialCost / 2 ? 'flex' : 'none';
+            extraStructureElements.forEach(({ structure, button }) => {
+                button.style.display = historicalTotal >= structure.initialCost / 2 ? 'flex' : 'none';
+            });
+
+            syncUpgradeButton(palermitano, palermitanoBtn, palermitanoCountEl, palermitanoCostEl);
+            const palermitanoShown = palermitano.everOwned || count >= palermitano.cost;
+            palermitanoRateEl.textContent = palermitanoShown
+                ? `+${formatNumber(getEffectiveStructureRate(palermitano))} mates/seg c/u`
+                : '';
+
+            syncUpgradeButton(gaucho, gauchoBtn, gauchoCountEl, gauchoCostEl, gauchoNameEl);
+            const gauchoShown = gaucho.everOwned || count >= gaucho.cost;
+            gauchoRateEl.textContent = gauchoShown
+                ? `+${formatNumber(getEffectiveStructureRate(gaucho))} mates/seg c/u`
+                : '';
+
+            extraStructureElements.forEach(({ structure, button, count: countEl, cost: costEl, rate, name }) => {
+                syncUpgradeButton(structure, button, countEl, costEl, name);
+                const shown = structure.everOwned || count >= structure.cost;
+                rate.textContent = shown
+                    ? `+${formatNumber(getEffectiveStructureRate(structure))} mates/seg c/u`
+                    : '';
+            });
+
+            // La pestaña genética se desbloquea al tener 10 unidades de cualquier estructura.
+            if (!mutationsUnlocked && allStructures.some(structure => structure.owned >= 10)) {
+                mutationsUnlocked = true;
+                mutationsTab.textContent = '🧬';
+                mutationsTab.disabled = false;
+                mutationsTab.classList.remove('locked-slot');
+                mutationsTab.setAttribute('aria-label', 'Abrir menú de mejoras');
+            }
+
+            mutationButtons.forEach(({ structure, row, title, detail, button }) => {
+                const requirement = fibonacciRequirement(structure.mutationLevel);
+
+                // Al igual que las estructuras, cada mejora genética permanece oculta
+                // hasta alcanzar el mínimo de estructuras requerido para desbloquearla.
+                if (!structure.mutationRevealed && (structure.owned >= requirement || structure.mutationLevel > 0)) {
+                    structure.mutationRevealed = true;
+                    row.style.display = 'flex';
+                    row.classList.add('mutation-revealed');
+                }
+
+                if (!structure.mutationRevealed) {
+                    row.style.display = 'none';
+                    return;
+                }
+
+                const structureName = structure.displayName || `Estructura ${structure.number}`;
+                title.textContent = `${structureName} + mejora`;
+                detail.textContent = `Requiere ${formatNumber(requirement)} unidades · Producción x${formatNumber(structure.rate / structure.baseRate)}`;
+                button.textContent = `Mejorar (${formatNumber(requirement)})`;
+                button.disabled = structure.owned < requirement;
+                row.classList.toggle('affordable', structure.owned >= requirement);
+                row.classList.toggle('locked', structure.owned < requirement);
+            });
+
+            updatePeopleRows();
+            updateBlendTopUI();
+        }
+
+        function buyUpgrade(upgrade) {
+            if (count < upgrade.cost) return;
+
+            count -= upgrade.cost;
+            upgrade.owned += 1;
+            upgrade.everOwned = true;
+            upgrade.cost = upgrade.cost * upgrade.growth;
+
+            if (upgrade === palermitano && palermitano.owned >= 1) {
+                rightTab.disabled = false;
+                rightTab.classList.remove('locked-slot');
+                rightTab.setAttribute('aria-label', 'Abrir segundo panel');
+            }
+
+            if (upgrade.number === 10 && upgrade.owned === 1) {
+                spawnDivineMateFairy();
+            }
+
+            updateUI();
+        }
+
+        palermitanoBtn.addEventListener('click', () => buyUpgrade(palermitano));
+        gauchoBtn.addEventListener('click', () => buyUpgrade(gaucho));
+
+        extraStructureElements.forEach(({ structure, button }) => {
+            button.addEventListener('click', () => buyUpgrade(structure));
+        });
+
+        function checkUnlocks() {
+            if (!factoryUnlocked && count >= 100) {
+                factoryUnlocked = true;
+                bottomDock.classList.add('unlocked');
+            }
+        }
+
+        function syncDockVisibility() {
+            const anySideDrawerOpen =
+                upgradesDrawer.classList.contains('open') ||
+                rightDrawer.classList.contains('open') ||
+                mutationsDrawer.classList.contains('open');
+            bottomDock.classList.toggle('dock-hidden', anySideDrawerOpen);
+        }
+
+        function openUpgradesMenu() {
+            if (!factoryUnlocked) return;
+            upgradesDrawer.classList.add('open');
+            upgradesBackdrop.classList.add('open');
+            upgradesDrawer.setAttribute('aria-hidden', 'false');
+            factoryTab.setAttribute('aria-expanded', 'true');
+            syncDockVisibility();
+            updateBlendTopUI();
+        }
+
+        function closeUpgradesMenu() {
+            upgradesDrawer.classList.remove('open');
+            upgradesBackdrop.classList.remove('open');
+            upgradesDrawer.setAttribute('aria-hidden', 'true');
+            factoryTab.setAttribute('aria-expanded', 'false');
+            syncDockVisibility();
+            updateBlendTopUI();
+        }
+
+        function openRightMenu() {
+            if (palermitano.owned < 1) return;
+            rightDrawer.classList.add('open');
+            upgradesBackdrop.classList.add('open');
+            rightDrawer.setAttribute('aria-hidden', 'false');
+            rightTab.setAttribute('aria-expanded', 'true');
+            syncDockVisibility();
+            updateBlendTopUI();
+        }
+
+        function closeRightMenu() {
+            rightDrawer.classList.remove('open');
+            upgradesBackdrop.classList.remove('open');
+            rightDrawer.setAttribute('aria-hidden', 'true');
+            rightTab.setAttribute('aria-expanded', 'false');
+            syncDockVisibility();
+            updateBlendTopUI();
+        }
+
+        function openMutationsMenu() {
+            if (!mutationsUnlocked) return;
+            mutationsDrawer.classList.add('open');
+            upgradesBackdrop.classList.add('open');
+            mutationsDrawer.setAttribute('aria-hidden', 'false');
+            mutationsTab.setAttribute('aria-expanded', 'true');
+            syncDockVisibility();
+            updateBlendTopUI();
+        }
+
+        function closeMutationsMenu() {
+            mutationsDrawer.classList.remove('open');
+            upgradesBackdrop.classList.remove('open');
+            mutationsDrawer.setAttribute('aria-hidden', 'true');
+            mutationsTab.setAttribute('aria-expanded', 'false');
+            syncDockVisibility();
+            updateBlendTopUI();
+        }
+
+        factoryTab.addEventListener('click', openUpgradesMenu);
+        mutationsTab.addEventListener('click', openMutationsMenu);
+        closeMutationsBtn.addEventListener('click', closeMutationsMenu);
+        closeDrawerBtn.addEventListener('click', closeUpgradesMenu);
+        rightTab.addEventListener('click', openRightMenu);
+        closeRightDrawerBtn.addEventListener('click', closeRightMenu);
+        upgradesBackdrop.addEventListener('click', () => {
+            closeUpgradesMenu();
+            closeRightMenu();
+            closeMutationsMenu();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (upgradesDrawer.classList.contains('open')) closeUpgradesMenu();
+                if (rightDrawer.classList.contains('open')) closeRightMenu();
+                if (mutationsDrawer.classList.contains('open')) closeMutationsMenu();
+            }
+        });
+
+        // Lógica del Hada Gorda Sindicalista
+        function getEligibleFairyStructures() {
+            // Excluye D I O S (última estructura, índice 9) por ahora, ya que tendrá caso especial aparte
+            return allStructures.slice(0, allStructures.length - 1).filter(s => s.owned > 0);
+        }
+
+        function hideUnionFairy() {
+            if (fairyHideTimeout) {
+                clearTimeout(fairyHideTimeout);
+                fairyHideTimeout = null;
+            }
+            unionFairyBtn.classList.remove('visible');
+        }
+
+        function spawnUnionFairy() {
+            if (isAnyFairyBusy()) return;
+            if (getEligibleFairyStructures().length === 0) return;
+
+            const marginX = 75;
+            const marginY = 110;
+            const maxX = Math.max(marginX + 20, window.innerWidth - marginX);
+            const maxY = Math.max(marginY + 20, window.innerHeight - marginY);
+
+            const x = marginX + Math.random() * (maxX - marginX);
+            const y = marginY + Math.random() * (maxY - marginY);
+
+            unionFairyBtn.style.left = `${x}px`;
+            unionFairyBtn.style.top = `${y}px`;
+            unionFairyBtn.classList.remove('visible');
+            void unionFairyBtn.offsetWidth;
+            unionFairyBtn.classList.add('visible');
+
+            if (fairyHideTimeout) clearTimeout(fairyHideTimeout);
+            fairyHideTimeout = setTimeout(() => {
+                hideUnionFairy();
+            }, FAIRY_SCREEN_DURATION_MS);
+        }
+
+        function clearActiveUnionBuff() {
+            if (activeUnionBuff) {
+                activeUnionBuff.structure.unionMultiplier = 1;
+                activeUnionBuff = null;
+            }
+            unionBuffBanner.classList.remove('active');
+            updateUI();
+        }
+
+        function activateUnionFairyEffect() {
+            const eligible = getEligibleFairyStructures();
+            if (eligible.length === 0) return;
+
+            const chosen = eligible[Math.floor(Math.random() * eligible.length)];
+            const nextStructure = allStructures[chosen.index + 1];
+
+            // Factor = base de la siguiente estructura / base de la estructura elegida.
+            // Se aplica sobre el valor actual de producción (conservando mejoras genéticas).
+            const factor = nextStructure ? (nextStructure.baseRate / chosen.baseRate) : 1;
+
+            if (activeUnionBuff) {
+                activeUnionBuff.structure.unionMultiplier = 1;
+            }
+
+            chosen.unionMultiplier = factor;
+            activeUnionBuff = {
+                structure: chosen,
+                factor,
+                startedAt: performance.now(),
+                durationMs: FAIRY_BUFF_DURATION_MS
+            };
+
+            const labelName = chosen.displayName || `Estructura ${chosen.number}`;
+            unionBuffText.textContent = `El Hada Gorda Sindicalista mejoro a tus ${labelName} y ahora toman más mate!`;
+            unionBuffBanner.classList.add('active');
+            updateUI();
+        }
+
+        unionFairyBtn.addEventListener('click', () => {
+            hideUnionFairy();
+            fairyCooldownUntil = performance.now() + FAIRY_COOLDOWN_MS;
+            activateUnionFairyEffect();
+        });
+
+        function schedulePeriodicFairy() {
+            if (fairySpawnTimeout) clearTimeout(fairySpawnTimeout);
+            fairySpawnTimeout = setTimeout(() => {
+                spawnUnionFairy();
+                schedulePeriodicFairy();
+            }, FAIRY_INTERVAL_MS);
+        }
+
+        function spawnFloatingPlus(x, y, amount = 1) {
+            const plus = document.createElement('div');
+            plus.className = 'floating-plus';
+            plus.textContent = `+${formatNumber(amount)}`;
+
+            const randomOffsetX = (Math.random() - 0.5) * 44;
+            plus.style.left = `${x + randomOffsetX}px`;
+            plus.style.top = `${y - 16}px`;
+
+            document.body.appendChild(plus);
+            plus.addEventListener('animationend', () => plus.remove());
+        }
+
+        function spawnRipple(x, y) {
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple-ring';
+            ripple.style.left = `${x}px`;
+            ripple.style.top = `${y}px`;
+
+            document.body.appendChild(ripple);
+            ripple.addEventListener('animationend', () => ripple.remove());
+        }
+
+        function handleMateTap(event) {
+            const globalFactor = activeGlobalBuff ? activeGlobalBuff.factor : 1;
+            const tapGain = getBlendMultiplier() * globalFactor;
+            count += tapGain;
+            historicalTotal += tapGain;
+            checkUnlocks();
+
+            if (hasDivineStructure() && Math.floor(Math.random() * 24) === 0) {
+                spawnDivineMateFairy();
+            }
+
+            // Probabilidad de 1 en 256 por clic en el mate
+            if (Math.floor(Math.random() * FAIRY_CLICK_ODDS) === 0) {
+                spawnUnionFairy();
+            }
+
+            updateUI();
+
+            scoreEl.classList.remove('score-bump');
+            void scoreEl.offsetWidth;
+            scoreEl.classList.add('score-bump');
+            setTimeout(() => scoreEl.classList.remove('score-bump'), 110);
+
+            mateBtn.classList.remove('mate-pop');
+            void mateBtn.offsetWidth;
+            mateBtn.classList.add('mate-pop');
+
+            let clientX, clientY;
+            if (event && typeof event.clientX === 'number' && (event.clientX !== 0 || event.clientY !== 0)) {
+                clientX = event.clientX;
+                clientY = event.clientY;
+            } else {
+                const rect = mateBtn.getBoundingClientRect();
+                clientX = rect.left + rect.width / 2;
+                clientY = rect.top + rect.height / 2;
+            }
+
+            spawnFloatingPlus(clientX, clientY, tapGain);
+            spawnRipple(clientX, clientY);
+        }
+
+        mateBtn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            handleMateTap(e);
+        });
+
+        mateBtn.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                handleMateTap(null);
+            }
+        });
+
+        
+        // Sistema de prestigio: Blends de yerba mate
+        // Blend inicial / base: "Chamigo" (multiplicador x1).
+        // Al tener al menos 1 unidad de "D I O S 🧿", aparece el hada especial (🧉) para reiniciar y subir de blend.
+        const MATE_BLENDS = [
+            { name: 'Chamigo', multiplier: 1 },
+            { name: 'Suave de Campo', multiplier: 2.5 },
+            { name: 'Barbacuá Ahumado', multiplier: 6 },
+            { name: 'Canchada del Monte', multiplier: 15 },
+            { name: 'Molienda Artesanal', multiplier: 35 },
+            { name: 'Estacionada 24 Meses', multiplier: 80 },
+            { name: 'Palo Alto de Estancia', multiplier: 180 },
+            { name: 'Yuyos Serranos', multiplier: 400 },
+            { name: 'Reserva del Cacique', multiplier: 900 },
+            { name: 'Mate Cósmico', multiplier: 2000 }
+        ];
+
+        let currentBlendIndex = 0;
+        let hasPrestigedBefore = false;
+        let blendBubbleOpen = false;
+        let divineFairyHideTimeout = null;
+        let divineFairyPeriodicTimeout = null;
+        const DIVINE_FAIRY_DURATION_MS = 16000;
+        const DIVINE_FAIRY_INTERVAL_MS = 45000;
+
+        const blendTopWrapper = document.getElementById('blend-top-wrapper');
+        const blendPillBtn = document.getElementById('blend-pill-btn');
+        const currentBlendLabel = document.getElementById('current-blend-label');
+        const blendInfoBubble = document.getElementById('blend-info-bubble');
+        const divineMateFairyBtn = document.getElementById('divine-mate-fairy');
+        const prestigeModal = document.getElementById('prestige-modal');
+        const prestigeSummary = document.getElementById('prestige-summary');
+        const closePrestigeModalBtn = document.getElementById('close-prestige-modal-btn');
+        const cancelPrestigeBtn = document.getElementById('cancel-prestige-btn');
+        const confirmPrestigeBtn = document.getElementById('confirm-prestige-btn');
+
+        function getCurrentBlend() {
+            return MATE_BLENDS[Math.min(currentBlendIndex, MATE_BLENDS.length - 1)];
+        }
+
+        function getNextBlend() {
+            if (currentBlendIndex + 1 < MATE_BLENDS.length) {
+                return MATE_BLENDS[currentBlendIndex + 1];
+            }
+            const last = MATE_BLENDS[MATE_BLENDS.length - 1];
+            const extraSteps = (currentBlendIndex + 1) - (MATE_BLENDS.length - 1);
+            return {
+                name: `${last.name} +${extraSteps}`,
+                multiplier: Number((last.multiplier * Math.pow(2.2, extraSteps)).toFixed(2))
+            };
+        }
+
+        function getBlendMultiplier() {
+            return getCurrentBlend().multiplier;
+        }
+
+        function updateBlendTopUI() {
+            const blend = getCurrentBlend();
+            currentBlendLabel.textContent = `Blend: ${blend.name}`;
+
+            const anyDrawerOpen =
+                upgradesDrawer.classList.contains('open') ||
+                rightDrawer.classList.contains('open') ||
+                mutationsDrawer.classList.contains('open') ||
+                prestigeModal.classList.contains('open') ||
+                tacticalChoiceModal.classList.contains('open');
+
+            if (tacticalOfferTab) {
+                tacticalOfferTab.classList.toggle('hidden-state', anyDrawerOpen || !tacticalOfferAvailable);
+            }
+            if (tacticalOfferCountdownBubble) {
+                tacticalOfferCountdownBubble.classList.toggle('hidden-state', anyDrawerOpen || !tacticalOfferAvailable);
+            }
+
+            blendTopWrapper.classList.toggle('hidden-behind-drawer', anyDrawerOpen);
+
+
+            if (blendBubbleOpen) {
+                if (!hasPrestigedBefore) {
+                    blendInfoBubble.textContent = 'Desbloquea prestigio para poder conseguir otros blends';
+                } else {
+                    blendInfoBubble.textContent = `Producción actual: x${formatNumber(blend.multiplier)}`;
+                }
+            }
+        }
+
+        function toggleBlendBubble(forceState = null) {
+            blendBubbleOpen = typeof forceState === 'boolean' ? forceState : !blendBubbleOpen;
+            blendInfoBubble.classList.toggle('open', blendBubbleOpen);
+            blendPillBtn.setAttribute('aria-expanded', String(blendBubbleOpen));
+            updateBlendTopUI();
+        }
+
+        blendPillBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleBlendBubble();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (blendBubbleOpen && !blendTopWrapper.contains(e.target)) {
+                toggleBlendBubble(false);
+            }
+        });
+
+        function hasDivineStructure() {
+            const diosStructure = allStructures.find(s => s.number === 10);
+            return Boolean(diosStructure && diosStructure.owned > 0);
+        }
+
+        function hideDivineMateFairy() {
+            if (divineFairyHideTimeout) {
+                clearTimeout(divineFairyHideTimeout);
+                divineFairyHideTimeout = null;
+            }
+            divineMateFairyBtn.classList.remove('visible');
+        }
+
+        function spawnDivineMateFairy() {
+            if (!hasDivineStructure()) return;
+            if (isAnyFairyBusy()) return;
+
+            const marginX = 85;
+            const marginY = 125;
+            const maxX = Math.max(marginX + 20, window.innerWidth - marginX);
+            const maxY = Math.max(marginY + 20, window.innerHeight - marginY);
+
+            const x = marginX + Math.random() * (maxX - marginX);
+            const y = marginY + Math.random() * (maxY - marginY);
+
+            divineMateFairyBtn.style.left = `${x}px`;
+            divineMateFairyBtn.style.top = `${y}px`;
+            divineMateFairyBtn.classList.remove('visible');
+            void divineMateFairyBtn.offsetWidth;
+            divineMateFairyBtn.classList.add('visible');
+
+            if (divineFairyHideTimeout) clearTimeout(divineFairyHideTimeout);
+            divineFairyHideTimeout = setTimeout(() => {
+                hideDivineMateFairy();
+            }, DIVINE_FAIRY_DURATION_MS);
+        }
+
+        function openPrestigeModal() {
+            if (!hasDivineStructure()) return;
+            const current = getCurrentBlend();
+            const next = getNextBlend();
+            prestigeSummary.textContent =
+                `Has alcanzado a D I O S 🧿 con el blend "${current.name}" (x${formatNumber(current.multiplier)}). ` +
+                `Al reiniciar pasarás al blend "${next.name}" con multiplicador x${formatNumber(next.multiplier)} en tu producción.`;
+            prestigeModal.classList.add('open');
+            updateBlendTopUI();
+        }
+
+        function closePrestigeModal() {
+            prestigeModal.classList.remove('open');
+            updateBlendTopUI();
+        }
+
+        function executeBlendPrestige() {
+            if (!hasDivineStructure()) return;
+
+            currentBlendIndex += 1;
+            hasPrestigedBefore = true;
+
+            // Reinicia la progresión de la partida manteniendo el nuevo blend
+            count = 0;
+            historicalTotal = 0;
+            factoryUnlocked = false;
+            mutationsUnlocked = false;
+            bottomDock.classList.remove('unlocked', 'dock-hidden');
+            mutationsTab.textContent = '?';
+            mutationsTab.disabled = true;
+            mutationsTab.classList.add('locked-slot');
+            mutationsTab.setAttribute('aria-label', 'Mejoras bloqueadas');
+            rightTab.disabled = true;
+            rightTab.classList.add('locked-slot');
+            rightTab.setAttribute('aria-label', 'Segundo panel bloqueado');
+
+            if (activeUnionBuff) {
+                activeUnionBuff.structure.unionMultiplier = 1;
+                activeUnionBuff = null;
+                unionBuffBanner.classList.remove('active');
+            }
+            hideUnionFairy();
+            hideDivineMateFairy();
+
+            allStructures.forEach((structure) => {
+                structure.owned = 0;
+                structure.everOwned = false;
+                structure.cost = structure.initialCost;
+                structure.rate = structure.baseRate;
+                structure.mutationLevel = 0;
+                structure.unionMultiplier = 1;
+                structure.mutationRevealed = false;
+                structure.descriptionUnlocked = false;
+                if (structure.number >= 2) {
+                    structure.nameUnlocked = false;
+                }
+            });
+
+            mutationButtons.forEach(({ row }) => {
+                row.style.display = 'none';
+                row.classList.remove('mutation-revealed', 'affordable');
+                row.classList.add('locked');
+            });
+
+            allStructures.forEach((_, idx) => {
+                ensureMarqueeLoop(idx, false);
+            });
+
+            closePrestigeModal();
+            updateUI();
+        }
+
+        divineMateFairyBtn.addEventListener('click', () => {
+            hideDivineMateFairy();
+            fairyCooldownUntil = performance.now() + FAIRY_COOLDOWN_MS;
+            openPrestigeModal();
+        });
+
+        closePrestigeModalBtn.addEventListener('click', closePrestigeModal);
+        cancelPrestigeBtn.addEventListener('click', closePrestigeModal);
+        confirmPrestigeBtn.addEventListener('click', executeBlendPrestige);
+
+        setInterval(() => {
+            if (hasDivineStructure() && !divineMateFairyBtn.classList.contains('visible')) {
+                spawnDivineMateFairy();
+            }
+        }, DIVINE_FAIRY_INTERVAL_MS);
+
+        
+        // Mejora temporal elegible: Estructura (30s) o Producción Global (10s)
+        // Primera aparición: aleatoria luego de 5 minutos (300,000 ms).
+        // Siguientes apariciones: aleatorias entre 1 minuto (60,000 ms) y 3 minutos (180,000 ms).
+        const FIRST_TACTICAL_MIN_MS = 5 * 60 * 1000;
+        const FIRST_TACTICAL_JITTER_MS = 60 * 1000;
+        const SUBSEQUENT_TACTICAL_MIN_MS = 1 * 60 * 1000;
+        const SUBSEQUENT_TACTICAL_MAX_MS = 3 * 60 * 1000;
+        const TACTICAL_OFFER_LIFETIME_MS = 5 * 1000;
+        const STRUCTURE_BOOST_DURATION_MS = 30 * 1000;
+        const GLOBAL_BOOST_DURATION_MS = 10 * 1000;
+        const GLOBAL_BOOST_FACTOR = 3;
+
+        let hasShownFirstTacticalOffer = false;
+        let tacticalOfferAvailable = false;
+        let tacticalOfferExpiresAt = 0;
+        let tacticalOfferTimeout = null;
+        let activeGlobalBuff = null; // { factor, startedAt, durationMs }
+
+        const tacticalOfferCountdownBubble = document.getElementById('tactical-offer-countdown-bubble');
+        const tacticalOfferTab = document.getElementById('tactical-offer-tab');
+        const tacticalChoiceModal = document.getElementById('tactical-choice-modal');
+        const closeTacticalModalBtn = document.getElementById('close-tactical-modal-btn');
+        const chooseStructureBoostBtn = document.getElementById('choose-structure-boost-btn');
+        const structureBoostPreview = document.getElementById('structure-boost-preview');
+        const chooseGlobalBoostBtn = document.getElementById('choose-global-boost-btn');
+
+        function expireUnclickedTacticalOffer() {
+            tacticalOfferAvailable = false;
+            tacticalOfferExpiresAt = 0;
+            tacticalOfferTab.classList.remove('available');
+            if (tacticalOfferCountdownBubble) {
+                tacticalOfferCountdownBubble.classList.remove('visible');
+            }
+            scheduleNextTacticalOffer();
+        }
+
+        function scheduleNextTacticalOffer() {
+            if (tacticalOfferTimeout) {
+                clearTimeout(tacticalOfferTimeout);
+                tacticalOfferTimeout = null;
+            }
+
+            let delayMs;
+            if (!hasShownFirstTacticalOffer) {
+                delayMs = FIRST_TACTICAL_MIN_MS + Math.random() * FIRST_TACTICAL_JITTER_MS;
+            } else {
+                delayMs = SUBSEQUENT_TACTICAL_MIN_MS + Math.random() * (SUBSEQUENT_TACTICAL_MAX_MS - SUBSEQUENT_TACTICAL_MIN_MS);
+            }
+
+            tacticalOfferTimeout = setTimeout(() => {
+                hasShownFirstTacticalOffer = true;
+                tacticalOfferAvailable = true;
+                tacticalOfferExpiresAt = performance.now() + TACTICAL_OFFER_LIFETIME_MS;
+                tacticalOfferTab.classList.add('available');
+                tacticalOfferTab.classList.remove('hidden-state');
+                if (tacticalOfferCountdownBubble) {
+                    tacticalOfferCountdownBubble.textContent = '5s';
+                    tacticalOfferCountdownBubble.classList.add('visible');
+                    tacticalOfferCountdownBubble.classList.remove('hidden-state');
+                }
+            }, delayMs);
+        }
+
+        function closeTacticalChoiceModal() {
+            tacticalChoiceModal.classList.remove('open');
+            updateBlendTopUI();
+        }
+
+        function openTacticalChoiceModal() {
+            if (!tacticalOfferAvailable) return;
+            const ownedStructures = allStructures.filter(s => s.owned > 0);
+            chooseStructureBoostBtn.disabled = ownedStructures.length === 0;
+            structureBoostPreview.textContent = ownedStructures.length > 0
+                ? 'Elige al azar una de tus estructuras y potencia su producción durante 30 segundos.'
+                : 'Necesitás al menos 1 estructura comprada para activar esta opción.';
+            tacticalChoiceModal.classList.add('open');
+            updateBlendTopUI();
+        }
+
+        function consumeTacticalOfferAndScheduleNext() {
+            tacticalOfferAvailable = false;
+            tacticalOfferExpiresAt = 0;
+            tacticalOfferTab.classList.remove('available');
+            if (tacticalOfferCountdownBubble) {
+                tacticalOfferCountdownBubble.classList.remove('visible');
+            }
+            closeTacticalChoiceModal();
+            scheduleNextTacticalOffer();
+        }
+
+        function activateStructureTacticalBoost() {
+            const ownedStructures = allStructures.filter(s => s.owned > 0);
+            if (ownedStructures.length === 0) return;
+
+            const chosen = ownedStructures[Math.floor(Math.random() * ownedStructures.length)];
+            const nextStructure = allStructures[chosen.index + 1];
+            const factor = nextStructure ? Math.max(2, nextStructure.baseRate / chosen.baseRate) : 3;
+
+            if (activeUnionBuff) {
+                activeUnionBuff.structure.unionMultiplier = 1;
+                activeUnionBuff = null;
+            }
+            activeGlobalBuff = null;
+
+            chosen.unionMultiplier = factor;
+            activeUnionBuff = {
+                structure: chosen,
+                factor,
+                startedAt: performance.now(),
+                durationMs: STRUCTURE_BOOST_DURATION_MS
+            };
+
+            const labelName = chosen.displayName || `Estructura ${chosen.number}`;
+            unionBuffText.textContent = `Mejora activa: tus ${labelName} producen más durante 30s!`;
+            unionBuffBanner.classList.add('active');
+            consumeTacticalOfferAndScheduleNext();
+            updateUI();
+        }
+
+        function activateGlobalTacticalBoost() {
+            if (activeUnionBuff) {
+                activeUnionBuff.structure.unionMultiplier = 1;
+                activeUnionBuff = null;
+            }
+
+            activeGlobalBuff = {
+                factor: GLOBAL_BOOST_FACTOR,
+                startedAt: performance.now(),
+                durationMs: GLOBAL_BOOST_DURATION_MS
+            };
+
+            unionBuffText.textContent = `Producción global x${GLOBAL_BOOST_FACTOR} activa durante 10s!`;
+            unionBuffBanner.classList.add('active');
+            consumeTacticalOfferAndScheduleNext();
+            updateUI();
+        }
+
+        tacticalOfferTab.addEventListener('click', openTacticalChoiceModal);
+        closeTacticalModalBtn.addEventListener('click', closeTacticalChoiceModal);
+        chooseStructureBoostBtn.addEventListener('click', activateStructureTacticalBoost);
+        chooseGlobalBoostBtn.addEventListener('click', activateGlobalTacticalBoost);
+        scheduleNextTacticalOffer();
+
+        // Bucle principal cada 100 ms: producción pasiva + temporizador del efecto activo
+        setInterval(() => {
+            const now = performance.now();
+
+            if (tacticalOfferAvailable && tacticalOfferExpiresAt > 0) {
+                const remainingOfferMs = tacticalOfferExpiresAt - now;
+                if (remainingOfferMs <= 0) {
+                    expireUnclickedTacticalOffer();
+                } else if (tacticalOfferCountdownBubble) {
+                    tacticalOfferCountdownBubble.textContent = `${Math.ceil(remainingOfferMs / 1000)}s`;
+                }
+            }
+
+            if (activeUnionBuff) {
+                const elapsedBuff = now - activeUnionBuff.startedAt;
+                if (elapsedBuff >= activeUnionBuff.durationMs) {
+                    clearActiveUnionBuff();
+                } else {
+                    const remainingMs = activeUnionBuff.durationMs - elapsedBuff;
+                    const remainingSec = Math.ceil(remainingMs / 1000);
+                    unionBuffSeconds.textContent = `${remainingSec}s`;
+                    unionBuffBar.style.transform = `scaleX(${Math.max(0, remainingMs / activeUnionBuff.durationMs)})`;
+                }
+            } else if (activeGlobalBuff) {
+                const elapsedGlobal = now - activeGlobalBuff.startedAt;
+                if (elapsedGlobal >= activeGlobalBuff.durationMs) {
+                    activeGlobalBuff = null;
+                    unionBuffBanner.classList.remove('active');
+                    updateUI();
+                } else {
+                    const remainingMs = activeGlobalBuff.durationMs - elapsedGlobal;
+                    const remainingSec = Math.ceil(remainingMs / 1000);
+                    unionBuffSeconds.textContent = `${remainingSec}s`;
+                    unionBuffBar.style.transform = `scaleX(${Math.max(0, remainingMs / activeGlobalBuff.durationMs)})`;
+                }
+            }
+
+            const mps = getMatesPerSecond();
+            if (mps > 0) {
+                const generated = mps * 0.1;
+                count += generated;
+                historicalTotal += generated;
+                checkUnlocks();
+                updateUI();
+            }
+        }, 100);
+
+        schedulePeriodicFairy();
+        updateUI();
+    </script>
+</body>
+</html>
