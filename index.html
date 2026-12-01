@@ -1329,6 +1329,7 @@
             structure.baseRate = structure.rate;
             structure.unionMultiplier = 1;
             structure.mutationRevealed = false;
+            structure.costUnlocked = false;
         });
 
         function fibonacciRequirement(level) {
@@ -1712,8 +1713,16 @@
         function syncUpgradeButton(upgrade, btnEl, countEl, costEl, nameEl = null) {
             countEl.textContent = `x${formatNumber(upgrade.owned)}`;
 
-            if (count >= upgrade.cost || upgrade.everOwned) {
-                if (count >= upgrade.cost && nameEl) upgrade.nameUnlocked = true;
+            // El costo se revela cuando el total histórico alcanza la mitad del costo inicial
+            if (historicalTotal >= upgrade.initialCost / 2) {
+                upgrade.costUnlocked = true;
+            }
+
+            if (count >= upgrade.cost && nameEl) {
+                upgrade.nameUnlocked = true;
+            }
+
+            if (upgrade.costUnlocked || upgrade.everOwned || count >= upgrade.cost) {
                 costEl.textContent = formatCost(upgrade.cost);
             } else {
                 costEl.textContent = '';
@@ -1733,13 +1742,16 @@
             const isBuffed = activeUnionBuff && activeUnionBuff.structure === upgrade;
             btnEl.classList.toggle('union-buffed', Boolean(isBuffed));
 
+            // Solo mostrar la descripción si la estructura ya fue desbloqueada/comprable o poseída
             const descriptionEl = btnEl.querySelector('.structure-description');
             if (descriptionEl) {
-                descriptionEl.classList.toggle('revealed', !!upgrade.descriptionUnlocked);
+                descriptionEl.classList.toggle('revealed', Boolean(upgrade.descriptionUnlocked || upgrade.everOwned));
             }
 
             if (nameEl) {
-                nameEl.textContent = upgrade.nameUnlocked ? (upgrade.displayName || `Estructura ${upgrade.number}`) : '???';
+                nameEl.textContent = (upgrade.nameUnlocked || upgrade.everOwned)
+                    ? (upgrade.displayName || `Estructura ${upgrade.number}`)
+                    : '???';
             }
         }
 
@@ -1852,6 +1864,8 @@
             count -= upgrade.cost;
             upgrade.owned += 1;
             upgrade.everOwned = true;
+            upgrade.costUnlocked = true;
+            upgrade.descriptionUnlocked = true;
             upgrade.cost = upgrade.cost * upgrade.growth;
             SoundEngine.playBuy();
 
@@ -2149,6 +2163,7 @@
             allStructures.forEach((structure) => {
                 structure.owned = 0;
                 structure.everOwned = false;
+                structure.costUnlocked = false;
                 structure.cost = structure.initialCost;
                 structure.rate = structure.baseRate;
                 structure.mutationLevel = 0;
