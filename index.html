@@ -1,3 +1,4 @@
+<html>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -27,7 +28,7 @@
         /* Contador superior centrado con margen del 3% desde arriba */
         #score-container {
             position: fixed;
-            top: 3%;
+            top: calc(3% + 44px);
             left: 50%;
             transform: translateX(-50%);
             z-index: 20;
@@ -350,27 +351,17 @@
             box-sizing: border-box;
         }
 
+        /* Frases impulsadas por requestAnimationFrame mediante translate3d */
         .people-marquee-quote {
             position: absolute;
             top: 50%;
-            left: 100%;
-            transform: translateY(-50%);
+            left: 0;
             white-space: nowrap;
             font-size: 0.84rem;
             font-weight: 600;
             color: #f5f5f5;
             pointer-events: none;
             will-change: transform;
-            animation: marqueeRightToLeft linear forwards;
-        }
-
-        @keyframes marqueeRightToLeft {
-            0% {
-                transform: translate3d(0, -50%, 0);
-            }
-            100% {
-                transform: translate3d(calc(-100% - 360px), -50%, 0);
-            }
         }
 
         /* Capa de fondo cuando el panel lateral está abierto */
@@ -467,12 +458,14 @@
         }
 
         #upgrades-list::-webkit-scrollbar,
-        #mutations-list::-webkit-scrollbar {
+        #mutations-list::-webkit-scrollbar,
+        #right-list::-webkit-scrollbar {
             width: 5px;
         }
 
         #upgrades-list::-webkit-scrollbar-thumb,
-        #mutations-list::-webkit-scrollbar-thumb {
+        #mutations-list::-webkit-scrollbar-thumb,
+        #right-list::-webkit-scrollbar-thumb {
             background: #333333;
             border-radius: 9999px;
         }
@@ -573,10 +566,6 @@
             flex-direction: column;
             align-items: center;
             transition: opacity 0.2s ease, transform 0.2s ease;
-        }
-
-        #score-container {
-            top: calc(3% + 44px);
         }
 
         #blend-top-wrapper.hidden-behind-drawer {
@@ -870,9 +859,78 @@
             background: #22c55e;
             transform-origin: left center;
         }
+
+        /* Botón flotante de guardado manual en la esquina superior derecha (solo emoji 💾) */
+        #save-game-btn {
+            position: fixed;
+            top: 3%;
+            right: 16px;
+            left: auto;
+            z-index: 36;
+            padding: 0.25rem;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            font-size: 1.75rem;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            filter: drop-shadow(0 4px 10px rgba(0, 54, 63, 0.35));
+            transition: transform 0.16s ease, opacity 0.2s ease, filter 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+
+        #save-game-btn:hover {
+            transform: scale(1.12);
+            filter: drop-shadow(0 6px 14px rgba(0, 54, 63, 0.48));
+        }
+
+        #save-game-btn:active {
+            transform: scale(0.92);
+        }
+
+        #save-game-btn.hidden-behind-drawer {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Notificación flotante "¡Guardado!" oculta por defecto */
+        #save-toast {
+            position: fixed;
+            top: calc(3% + 2.6rem);
+            right: 16px;
+            left: auto;
+            z-index: 37;
+            background-color: #111111;
+            color: #67e8f9;
+            border: 1.5px solid #00bcd4;
+            border-radius: 9999px;
+            padding: 0.35rem 0.85rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+            pointer-events: none;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px) scale(0.95);
+            transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+        }
+
+        #save-toast.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
     </style>
 </head>
 <body>
+
+    <!-- Botón de guardado manual y mensaje de confirmación -->
+    <button id="save-game-btn" type="button" aria-label="Guardar partida" title="Guardar partida">💾</button>
+    <div id="save-toast" role="status" aria-live="polite">¡Guardado!</div>
 
     <!-- Menú inferior en la base con 4 botones (se despliega hacia arriba al llegar a los 100 mates) -->
     <nav id="bottom-dock" aria-label="Menú principal inferior">
@@ -1579,6 +1637,11 @@
         const chooseStructureBoostBtn = document.getElementById('choose-structure-boost-btn');
         const structureBoostPreview = document.getElementById('structure-boost-preview');
         const chooseGlobalBoostBtn = document.getElementById('choose-global-boost-btn');
+        const saveGameBtn = document.getElementById('save-game-btn');
+        const saveToast = document.getElementById('save-toast');
+
+        const SAVE_STORAGE_KEY = 'mate_clicker_save_v1';
+        let saveToastTimeout = null;
 
         function isDivineFairyBusy() {
             const divineVisible = divineMateFairyBtn && divineMateFairyBtn.classList.contains('visible');
@@ -1646,6 +1709,7 @@
                 structure.rate *= 2;
                 structure.mutationLevel += 1;
                 SoundEngine.playBuy();
+                saveGameState();
                 updateUI();
             });
             mutationsList.appendChild(row);
@@ -1714,7 +1778,12 @@
             ]
         };
 
-        const rowMarqueeLoops = new Map();
+        // Motor continuo impulsado por requestAnimationFrame para "¿Que esta diciendo la gente?"
+        const MARQUEE_SPEED_PX_PER_SEC = 45;
+        const MARQUEE_GAP_PX = 95;
+        const peopleMarqueeLanes = new Map();
+        let peopleMarqueeRafId = null;
+        let peopleMarqueeLastTs = null;
 
         function buildShuffledQuoteQueue(structureIndex, lastQuote = null) {
             const baseQuotes = STRUCTURE_QUOTES[structureIndex] || ['Tomando unos mates.'];
@@ -1733,103 +1802,167 @@
             return queue;
         }
 
-        function pickNextQuoteFromQueue(state, structureIndex) {
-            if (!Array.isArray(state.queue) || state.queue.length === 0) {
-                state.queue = buildShuffledQuoteQueue(structureIndex, state.lastQuote);
+        function pickNextQuoteFromQueue(lane, structureIndex) {
+            if (!Array.isArray(lane.queue) || lane.queue.length === 0) {
+                lane.queue = buildShuffledQuoteQueue(structureIndex, lane.lastQuote);
             }
-            const nextQuote = state.queue.shift();
-            state.lastQuote = nextQuote;
+            const nextQuote = lane.queue.shift();
+            lane.lastQuote = nextQuote;
             return nextQuote;
         }
 
-        function stopMarqueeLoop(structureIndex) {
-            const state = rowMarqueeLoops.get(structureIndex);
-            if (state && state.timeoutId) {
-                clearTimeout(state.timeoutId);
+        function getTrackWidth(track) {
+            if (track && track.clientWidth > 20) {
+                return track.clientWidth;
             }
-            rowMarqueeLoops.delete(structureIndex);
-
-            const track = document.getElementById(`people-row-track-${structureIndex}`);
-            if (track) track.innerHTML = '';
+            return Math.max(220, Math.min(Math.round(window.innerWidth * 0.85), 340) - 36);
         }
 
-        function scheduleNextQuoteInTrack(structureIndex) {
-            const state = rowMarqueeLoops.get(structureIndex);
-            const track = document.getElementById(`people-row-track-${structureIndex}`);
-            const structure = allStructures[structureIndex];
-            if (!state || !track || !structure || structure.owned <= 0) return;
+        function spawnMarqueeItemInLane(lane, structureIndex, startX) {
+            const track = lane.track;
+            if (!track) return null;
 
-            if (state.timeoutId) {
-                clearTimeout(state.timeoutId);
-                state.timeoutId = null;
-            }
-
-            const quoteText = pickNextQuoteFromQueue(state, structureIndex);
-
+            const quoteText = pickNextQuoteFromQueue(lane, structureIndex);
             const el = document.createElement('span');
             el.className = 'people-marquee-quote';
             el.textContent = quoteText;
-
-            const pxPerSecond = 42;
+            el.style.transform = `translate3d(${startX}px, -50%, 0)`;
             track.appendChild(el);
 
-            const fallbackTrackWidth = Math.min(Math.round(window.innerWidth * 0.85), 340) - 36;
-            const trackWidth = Math.max(track.clientWidth || fallbackTrackWidth || 280, 220);
-            const estimatedTextWidth = Math.max(quoteText.length * 7.8, 120);
-            const measuredTextWidth = el.getBoundingClientRect().width;
-            const textWidth = Math.max(measuredTextWidth > 10 ? measuredTextWidth : estimatedTextWidth, 80);
-            const totalTravelPx = trackWidth + textWidth + 90;
-            const durationMs = Math.round((totalTravelPx / pxPerSecond) * 1000);
+            const measured = el.getBoundingClientRect().width;
+            const width = measured > 10 ? measured : Math.max(80, quoteText.length * 7.8);
 
-            el.style.animationDuration = `${durationMs}ms`;
-
-            const cleanupQuote = () => {
-                if (el.parentNode) {
-                    el.remove();
-                }
-            };
-            el.addEventListener('animationend', cleanupQuote, { once: true });
-            setTimeout(cleanupQuote, durationMs + 600);
-
-            const spacingGapPx = 110;
-            const gapMs = Math.round(((textWidth + spacingGapPx) / pxPerSecond) * 1000);
-            const nextDelayMs = Math.max(gapMs, Math.round(durationMs * 0.72));
-
-            state.nextDueAt = performance.now() + nextDelayMs;
-            state.timeoutId = setTimeout(() => {
-                state.timeoutId = null;
-                if (!rowMarqueeLoops.has(structureIndex)) return;
-                scheduleNextQuoteInTrack(structureIndex);
-            }, nextDelayMs);
+            const item = { el, x: startX, width };
+            lane.items.push(item);
+            return item;
         }
 
-        function ensureMarqueeLoop(structureIndex, shouldRun) {
-            if (!shouldRun) {
-                stopMarqueeLoop(structureIndex);
-                return;
+        function clearMarqueeLane(structureIndex) {
+            const lane = peopleMarqueeLanes.get(structureIndex);
+            if (!lane) return;
+            lane.items.forEach(item => {
+                if (item.el && item.el.parentNode) {
+                    item.el.remove();
+                }
+            });
+            lane.items = [];
+            if (lane.track) {
+                lane.track.innerHTML = '';
             }
+            peopleMarqueeLanes.delete(structureIndex);
+        }
 
-            let state = rowMarqueeLoops.get(structureIndex);
-            if (!state) {
-                state = {
-                    timeoutId: null,
-                    nextDueAt: 0,
-                    queue: buildShuffledQuoteQueue(structureIndex),
-                    lastQuote: null
-                };
-                rowMarqueeLoops.set(structureIndex, state);
-                scheduleNextQuoteInTrack(structureIndex);
+        function ensureMarqueeLane(structureIndex, shouldRun) {
+            if (!shouldRun) {
+                clearMarqueeLane(structureIndex);
                 return;
             }
 
             const track = document.getElementById(`people-row-track-${structureIndex}`);
-            const hasActiveQuotes = Boolean(track && track.children.length > 0);
-            const timerOverdue = !state.timeoutId || (state.nextDueAt > 0 && performance.now() > state.nextDueAt + 1200);
+            if (!track) return;
 
-            if (!hasActiveQuotes && timerOverdue) {
-                scheduleNextQuoteInTrack(structureIndex);
+            let lane = peopleMarqueeLanes.get(structureIndex);
+            if (!lane) {
+                lane = {
+                    structureIndex,
+                    track,
+                    items: [],
+                    queue: buildShuffledQuoteQueue(structureIndex),
+                    lastQuote: null
+                };
+                peopleMarqueeLanes.set(structureIndex, lane);
+                const trackWidth = getTrackWidth(track);
+                spawnMarqueeItemInLane(lane, structureIndex, trackWidth);
+            } else {
+                lane.track = track;
+                if (lane.items.length === 0) {
+                    const trackWidth = getTrackWidth(track);
+                    spawnMarqueeItemInLane(lane, structureIndex, trackWidth);
+                }
+            }
+
+            startPeopleMarqueeTicker();
+        }
+
+        function stepPeopleMarqueeTicker(now) {
+            if (peopleMarqueeLanes.size === 0) {
+                peopleMarqueeRafId = null;
+                peopleMarqueeLastTs = null;
+                return;
+            }
+
+            if (peopleMarqueeLastTs === null) {
+                peopleMarqueeLastTs = now;
+            }
+            const dtSeconds = Math.min(0.1, Math.max(0, (now - peopleMarqueeLastTs) / 1000));
+            peopleMarqueeLastTs = now;
+
+            peopleMarqueeLanes.forEach((lane, structureIndex) => {
+                const structure = allStructures[structureIndex];
+                if (!structure || structure.owned <= 0) {
+                    clearMarqueeLane(structureIndex);
+                    return;
+                }
+
+                const trackWidth = getTrackWidth(lane.track);
+
+                // Avanzar todas las frases activas hacia la izquierda
+                for (let i = lane.items.length - 1; i >= 0; i--) {
+                    const item = lane.items[i];
+
+                    // Recalcular ancho real si se midió cuando el cajón estaba oculto
+                    const liveWidth = item.el.offsetWidth;
+                    if (liveWidth > 10) {
+                        item.width = liveWidth;
+                    }
+
+                    item.x -= MARQUEE_SPEED_PX_PER_SEC * dtSeconds;
+
+                    if (item.x + item.width < 0) {
+                        if (item.el && item.el.parentNode) {
+                            item.el.remove();
+                        }
+                        lane.items.splice(i, 1);
+                    } else {
+                        item.el.style.transform = `translate3d(${item.x}px, -50%, 0)`;
+                    }
+                }
+
+                // Encolar automáticamente la siguiente frase cuando haya espacio libre a la derecha
+                if (lane.items.length === 0) {
+                    spawnMarqueeItemInLane(lane, structureIndex, trackWidth);
+                } else {
+                    const lastItem = lane.items[lane.items.length - 1];
+                    const trailingEdge = lastItem.x + lastItem.width;
+                    if (trailingEdge <= trackWidth - MARQUEE_GAP_PX) {
+                        const nextStartX = Math.max(trackWidth, trailingEdge + MARQUEE_GAP_PX);
+                        spawnMarqueeItemInLane(lane, structureIndex, nextStartX);
+                    }
+                }
+            });
+
+            if (peopleMarqueeLanes.size > 0) {
+                peopleMarqueeRafId = requestAnimationFrame(stepPeopleMarqueeTicker);
+            } else {
+                peopleMarqueeRafId = null;
+                peopleMarqueeLastTs = null;
             }
         }
+
+        function startPeopleMarqueeTicker() {
+            if (peopleMarqueeRafId === null && peopleMarqueeLanes.size > 0) {
+                peopleMarqueeLastTs = performance.now();
+                peopleMarqueeRafId = requestAnimationFrame(stepPeopleMarqueeTicker);
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            peopleMarqueeLanes.forEach((lane, structureIndex) => {
+                if (lane.items.length === 0) {
+                    spawnMarqueeItemInLane(lane, structureIndex, getTrackWidth(lane.track));
+                }
+            });
+        });
 
         function updatePeopleRows() {
             allStructures.forEach((structure, idx) => {
@@ -1845,7 +1978,7 @@
                     rowEl.classList.toggle('active-structure', isOwned);
                 }
 
-                ensureMarqueeLoop(idx, isOwned);
+                ensureMarqueeLane(idx, isOwned);
             });
         }
 
@@ -2020,6 +2153,10 @@
                 tacticalOfferCountdownBubble.classList.toggle('hidden-state', anyDrawerOpen || !tacticalOfferAvailable);
             }
 
+            if (saveGameBtn) {
+                saveGameBtn.classList.toggle('hidden-behind-drawer', rightDrawer.classList.contains('open'));
+            }
+
             blendTopWrapper.classList.toggle('hidden-behind-drawer', anyDrawerOpen);
 
             if (blendBubbleOpen) {
@@ -2131,6 +2268,7 @@
                 spawnDivineMateFairy();
             }
 
+            saveGameState();
             updateUI();
         }
 
@@ -2435,10 +2573,11 @@
             });
 
             allStructures.forEach((_, idx) => {
-                ensureMarqueeLoop(idx, false);
+                clearMarqueeLane(idx);
             });
 
             closePrestigeModal();
+            saveGameState();
             updateUI();
         }
 
@@ -2623,6 +2762,144 @@
             }
         }, 100);
 
+        // Sistema de guardado local en localStorage
+        function saveGameState(showFeedback = false) {
+            try {
+                const payload = {
+                    version: 1,
+                    savedAt: Date.now(),
+                    count,
+                    historicalTotal,
+                    factoryUnlocked,
+                    mutationsUnlocked,
+                    currentBlendIndex,
+                    hasPrestigedBefore,
+                    buyMode,
+                    structures: allStructures.map((structure) => ({
+                        owned: structure.owned,
+                        cost: structure.cost,
+                        rate: structure.rate,
+                        mutationLevel: structure.mutationLevel,
+                        everOwned: Boolean(structure.everOwned),
+                        costUnlocked: Boolean(structure.costUnlocked),
+                        descriptionUnlocked: Boolean(structure.descriptionUnlocked),
+                        nameUnlocked: Boolean(structure.nameUnlocked),
+                        mutationRevealed: Boolean(structure.mutationRevealed)
+                    }))
+                };
+                localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(payload));
+
+                if (showFeedback && saveToast) {
+                    SoundEngine.playBuy();
+                    if (saveToastTimeout) {
+                        clearTimeout(saveToastTimeout);
+                    }
+                    saveToast.classList.add('visible');
+                    saveToastTimeout = setTimeout(() => {
+                        saveToast.classList.remove('visible');
+                        saveToastTimeout = null;
+                    }, 1600);
+                }
+            } catch (err) {
+                console.warn('No se pudo guardar la partida localmente:', err);
+            }
+        }
+
+        function loadGameState() {
+            try {
+                const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                if (!data || typeof data !== 'object') return false;
+
+                if (typeof data.count === 'number' && Number.isFinite(data.count)) {
+                    count = Math.max(0, data.count);
+                }
+                if (typeof data.historicalTotal === 'number' && Number.isFinite(data.historicalTotal)) {
+                    historicalTotal = Math.max(0, data.historicalTotal);
+                }
+                if (typeof data.currentBlendIndex === 'number' && Number.isInteger(data.currentBlendIndex)) {
+                    currentBlendIndex = Math.max(0, data.currentBlendIndex);
+                }
+                hasPrestigedBefore = Boolean(data.hasPrestigedBefore || currentBlendIndex > 0);
+
+                if (data.buyMode === '1' || data.buyMode === '10' || data.buyMode === 'max') {
+                    buyMode = data.buyMode;
+                    buyModeButtons.forEach((b) => {
+                        const isActive = b.dataset.buyMode === buyMode;
+                        b.classList.toggle('active', isActive);
+                        b.setAttribute('aria-pressed', String(isActive));
+                    });
+                }
+
+                if (Array.isArray(data.structures)) {
+                    data.structures.forEach((savedStruct, idx) => {
+                        const target = allStructures[idx];
+                        if (!target || !savedStruct || typeof savedStruct !== 'object') return;
+
+                        const restoredOwned = typeof savedStruct.owned === 'number' && Number.isFinite(savedStruct.owned)
+                            ? Math.max(0, Math.floor(savedStruct.owned))
+                            : 0;
+                        const restoredMutationLevel = typeof savedStruct.mutationLevel === 'number' && Number.isFinite(savedStruct.mutationLevel)
+                            ? Math.max(0, Math.floor(savedStruct.mutationLevel))
+                            : 0;
+
+                        target.owned = restoredOwned;
+                        target.mutationLevel = restoredMutationLevel;
+                        target.unionMultiplier = 1;
+                        target.cost = target.initialCost * Math.pow(target.growth, restoredOwned);
+                        target.rate = target.baseRate * Math.pow(2, restoredMutationLevel);
+
+                        target.everOwned = Boolean(savedStruct.everOwned || restoredOwned > 0);
+                        target.costUnlocked = Boolean(savedStruct.costUnlocked || historicalTotal >= target.initialCost / 2 || target.everOwned);
+                        target.descriptionUnlocked = Boolean(savedStruct.descriptionUnlocked || target.everOwned);
+                        target.nameUnlocked = target.number >= 2
+                            ? Boolean(savedStruct.nameUnlocked || target.everOwned)
+                            : true;
+                        target.mutationRevealed = Boolean(savedStruct.mutationRevealed || restoredMutationLevel > 0);
+                    });
+                }
+
+                factoryUnlocked = Boolean(data.factoryUnlocked || count >= 100 || historicalTotal >= 100);
+                if (factoryUnlocked) {
+                    bottomDock.classList.add('unlocked');
+                }
+
+                if (palermitano.owned >= 1) {
+                    rightTab.disabled = false;
+                    rightTab.classList.remove('locked-slot');
+                    rightTab.setAttribute('aria-label', 'Abrir segundo panel');
+                }
+
+                mutationsUnlocked = Boolean(data.mutationsUnlocked || allStructures.some(s => s.owned >= 10 || s.mutationLevel > 0));
+                if (mutationsUnlocked) {
+                    mutationsTab.textContent = '🧬';
+                    mutationsTab.disabled = false;
+                    mutationsTab.classList.remove('locked-slot');
+                    mutationsTab.setAttribute('aria-label', 'Abrir menú de mejoras');
+                }
+
+                return true;
+            } catch (err) {
+                console.warn('No se pudo restaurar la partida guardada:', err);
+                return false;
+            }
+        }
+
+        if (saveGameBtn) {
+            saveGameBtn.addEventListener('click', () => saveGameState(true));
+        }
+
+        // Autoguardado periódico cada 10 segundos y al salir/ocultar la pestaña
+        setInterval(() => saveGameState(false), 10000);
+        window.addEventListener('beforeunload', () => saveGameState(false));
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden') {
+                saveGameState(false);
+            }
+        });
+
+        loadGameState();
         scheduleNextTacticalOffer();
         updateUI();
     </script>
